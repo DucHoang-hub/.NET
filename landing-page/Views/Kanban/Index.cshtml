@@ -1,0 +1,127 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Kanban";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/kanban.css" asp-append-version="true" />
+}
+
+<div class="app-kanban" id="appKanban">
+    <!-- Kanban Board -->
+    <div class="kanban-board" id="kanbanBoard">
+        <!-- Columns rendered by JS -->
+    </div>
+
+    <!-- Add New Column Button -->
+    <div class="kanban-add-column" id="addColumnBtn">
+        <button class="btn-add-column">
+            <i class="fas fa-plus"></i>
+            <span>Add new</span>
+        </button>
+    </div>
+</div>
+
+<!-- Task Edit Sidebar -->
+<div class="kanban-sidebar-overlay" id="kanbanSidebarOverlay"></div>
+<div class="kanban-sidebar" id="kanbanSidebar">
+    <div class="kanban-sidebar-header">
+        <h5 id="kanbanSidebarTitle">Edit Task</h5>
+        <button class="kanban-sidebar-close" id="kanbanSidebarClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="kanban-sidebar-tabs">
+        <button class="kanban-tab active" data-tab="edit" id="tabEdit">
+            <i class="fas fa-edit"></i> Edit
+        </button>
+        <button class="kanban-tab" data-tab="activity" id="tabActivity">
+            <i class="fas fa-chart-line"></i> Activity
+        </button>
+    </div>
+
+    <!-- Edit Tab -->
+    <div class="kanban-sidebar-body kanban-tab-content active" id="editContent">
+        <form id="taskForm">
+            <div class="kanban-form-group">
+                <label for="taskTitle">TITLE</label>
+                <input type="text" id="taskTitle" placeholder="Task title" required />
+            </div>
+            <div class="kanban-form-group">
+                <label for="taskDueDate">DUE DATE</label>
+                <input type="date" id="taskDueDate" />
+            </div>
+            <div class="kanban-form-group">
+                <label for="taskLabel">LABEL</label>
+                <div class="kanban-select-wrapper">
+                    <span class="kanban-label-badge-sm" id="taskLabelPreview">UX</span>
+                    <select id="taskLabel">
+                        <option value="UX">UX</option>
+                        <option value="App">App</option>
+                        <option value="Info">Info</option>
+                        <option value="Images">Images</option>
+                        <option value="Code Review">Code Review</option>
+                        <option value="Charts & Maps">Charts & Maps</option>
+                    </select>
+                </div>
+            </div>
+            <div class="kanban-form-group">
+                <label>ASSIGNED</label>
+                <div class="kanban-assigned-list" id="taskAssigned">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+            <div class="kanban-form-group">
+                <label for="taskAttachment">ATTACHMENTS</label>
+                <input type="file" id="taskAttachment" />
+            </div>
+            <div class="kanban-form-group">
+                <label for="taskComment">COMMENT</label>
+                <div class="kanban-comment-editor">
+                    <textarea id="taskComment" rows="4" placeholder="Write a Comment..."></textarea>
+                    <div class="kanban-comment-toolbar">
+                        <button type="button" title="Bold"><i class="fas fa-bold"></i></button>
+                        <button type="button" title="Italic"><i class="fas fa-italic"></i></button>
+                        <button type="button" title="Underline"><i class="fas fa-underline"></i></button>
+                        <button type="button" title="Link"><i class="fas fa-link"></i></button>
+                        <button type="button" title="Image"><i class="fas fa-image"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="kanban-form-actions">
+                <button type="submit" class="btn-kanban-update" id="btnTaskUpdate">Update</button>
+                <button type="button" class="btn-kanban-delete" id="btnTaskDelete">Delete</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Activity Tab -->
+    <div class="kanban-sidebar-body kanban-tab-content" id="activityContent">
+        <div class="kanban-activity-list" id="activityList">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Add New Column Modal -->
+<div class="kanban-modal-overlay" id="addColumnModalOverlay"></div>
+<div class="kanban-modal" id="addColumnModal">
+    <div class="kanban-modal-header">
+        <h5>Add New Board</h5>
+        <button class="kanban-sidebar-close" id="closeColumnModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="kanban-modal-body">
+        <div class="kanban-form-group">
+            <label for="newColumnTitle">BOARD TITLE</label>
+            <input type="text" id="newColumnTitle" placeholder="Enter board title" />
+        </div>
+    </div>
+    <div class="kanban-modal-footer">
+        <button class="btn-kanban-update" id="btnAddColumn">Add</button>
+        <button class="btn-kanban-delete" id="btnCancelColumn">Cancel</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/kanban.js" asp-append-version="true"></script>
+}

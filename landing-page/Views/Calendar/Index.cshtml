@@ -1,0 +1,208 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Calendar";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/calendar.css" asp-append-version="true" />
+}
+
+<div class="app-calendar card" id="appCalendar">
+    <!-- Calendar Sidebar -->
+    <div class="calendar-sidebar" id="calendarSidebar">
+        <div class="calendar-sidebar-inner">
+            <!-- Add Event Button -->
+            <div class="calendar-add-event">
+                <button class="btn-add-event" id="btnAddEvent">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Event</span>
+                </button>
+            </div>
+
+            <!-- Mini Calendar -->
+            <div class="mini-calendar" id="miniCalendar">
+                <div class="mini-calendar-header">
+                    <button class="mini-cal-nav" id="miniCalPrev"><i class="fas fa-chevron-left"></i></button>
+                    <span class="mini-cal-title" id="miniCalTitle"></span>
+                    <button class="mini-cal-nav" id="miniCalNext"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="mini-calendar-grid">
+                    <div class="mini-cal-weekdays">
+                        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                    </div>
+                    <div class="mini-cal-days" id="miniCalDays"></div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="calendar-filters">
+                <div class="calendar-filter-label">FILTER</div>
+                <div class="calendar-filter-list">
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox filter-all" id="filterAll" checked />
+                        <span class="filter-check-custom all"></span>
+                        <span class="filter-text">View All</span>
+                    </label>
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox" data-filter="personal" checked />
+                        <span class="filter-check-custom personal"></span>
+                        <span class="filter-text">Personal</span>
+                    </label>
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox" data-filter="business" checked />
+                        <span class="filter-check-custom business"></span>
+                        <span class="filter-text">Business</span>
+                    </label>
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox" data-filter="family" checked />
+                        <span class="filter-check-custom family"></span>
+                        <span class="filter-text">Family</span>
+                    </label>
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox" data-filter="holiday" checked />
+                        <span class="filter-check-custom holiday"></span>
+                        <span class="filter-text">Holiday</span>
+                    </label>
+                    <label class="calendar-filter-item">
+                        <input type="checkbox" class="filter-checkbox" data-filter="etc" checked />
+                        <span class="filter-check-custom etc"></span>
+                        <span class="filter-text">ETC</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Content -->
+    <div class="calendar-content" id="calendarContent">
+        <!-- Calendar Toolbar -->
+        <div class="calendar-toolbar">
+            <div class="calendar-toolbar-left">
+                <button class="calendar-sidebar-toggle" id="calendarSidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <button class="cal-nav-btn" id="calPrev"><i class="fas fa-chevron-left"></i></button>
+                <button class="cal-nav-btn" id="calNext"><i class="fas fa-chevron-right"></i></button>
+                <h4 class="calendar-title" id="calendarTitle"></h4>
+            </div>
+            <div class="calendar-toolbar-right">
+                <div class="calendar-view-btns" id="calendarViewBtns">
+                    <button class="cal-view-btn active" data-view="month">Month</button>
+                    <button class="cal-view-btn" data-view="week">Week</button>
+                    <button class="cal-view-btn" data-view="day">Day</button>
+                    <button class="cal-view-btn" data-view="list">List</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="calendar-view" id="calendarView">
+            <!-- Month View -->
+            <div class="calendar-month-view" id="monthView">
+                <div class="cal-weekday-header">
+                    <div class="cal-weekday">Sun</div>
+                    <div class="cal-weekday">Mon</div>
+                    <div class="cal-weekday">Tue</div>
+                    <div class="cal-weekday">Wed</div>
+                    <div class="cal-weekday">Thu</div>
+                    <div class="cal-weekday">Fri</div>
+                    <div class="cal-weekday">Sat</div>
+                </div>
+                <div class="cal-days-grid" id="calDaysGrid">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <!-- Week View -->
+            <div class="calendar-week-view" id="weekView" style="display:none;">
+                <div class="week-header" id="weekHeader"></div>
+                <div class="week-body" id="weekBody"></div>
+            </div>
+
+            <!-- Day View -->
+            <div class="calendar-day-view" id="dayView" style="display:none;">
+                <div class="day-header" id="dayHeader"></div>
+                <div class="day-body" id="dayBody"></div>
+            </div>
+
+            <!-- List View -->
+            <div class="calendar-list-view" id="listView" style="display:none;">
+                <div class="list-body" id="listBody"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Offcanvas Sidebar -->
+<div class="event-sidebar-overlay" id="eventSidebarOverlay"></div>
+<div class="event-sidebar" id="eventSidebar">
+    <div class="event-sidebar-header">
+        <h5 id="eventSidebarTitle">Add Event</h5>
+        <button class="event-sidebar-close" id="eventSidebarClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="event-sidebar-body">
+        <form id="eventForm">
+            <div class="event-form-group">
+                <label for="eventTitle">TITLE</label>
+                <input type="text" id="eventTitle" placeholder="Event Title" required />
+            </div>
+            <div class="event-form-group">
+                <label for="eventLabel">LABEL</label>
+                <div class="event-select-wrapper">
+                    <span class="event-label-dot" id="eventLabelDot"></span>
+                    <select id="eventLabel">
+                        <option value="personal">Personal</option>
+                        <option value="business">Business</option>
+                        <option value="family">Family</option>
+                        <option value="holiday">Holiday</option>
+                        <option value="etc">ETC</option>
+                    </select>
+                </div>
+            </div>
+            <div class="event-form-group">
+                <label for="eventStartDate">START DATE</label>
+                <input type="datetime-local" id="eventStartDate" />
+            </div>
+            <div class="event-form-group">
+                <label for="eventEndDate">END DATE</label>
+                <input type="datetime-local" id="eventEndDate" />
+            </div>
+            <div class="event-form-group event-form-row">
+                <label class="event-toggle-label">
+                    <span class="event-toggle" id="eventAllDayToggle">
+                        <span class="event-toggle-slider"></span>
+                    </span>
+                    <span>All Day</span>
+                </label>
+            </div>
+            <div class="event-form-group">
+                <label for="eventUrl">EVENT URL</label>
+                <input type="url" id="eventUrl" placeholder="https://www.google.com" />
+            </div>
+            <div class="event-form-group">
+                <label for="eventGuests">ADD GUESTS</label>
+                <input type="text" id="eventGuests" placeholder="Select value" />
+            </div>
+            <div class="event-form-group">
+                <label for="eventLocation">LOCATION</label>
+                <input type="text" id="eventLocation" placeholder="Enter Location" />
+            </div>
+            <div class="event-form-group">
+                <label for="eventDescription">DESCRIPTION</label>
+                <textarea id="eventDescription" rows="3" placeholder="Enter description"></textarea>
+            </div>
+            <div class="event-form-actions">
+                <button type="submit" class="btn-event-submit" id="btnEventSubmit">Add</button>
+                <button type="button" class="btn-event-delete" id="btnEventDelete" style="display:none;">Delete</button>
+                <button type="button" class="btn-event-reset" id="btnEventReset">Reset</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div class="calendar-sidebar-overlay" id="calendarSidebarOverlay"></div>
+
+@section Scripts {
+    <script src="~/js/calendar.js" asp-append-version="true"></script>
+}

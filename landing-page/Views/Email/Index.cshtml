@@ -1,0 +1,293 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Email";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/email.css" asp-append-version="true" />
+}
+
+<div class="app-email card" id="appEmail">
+    <!-- Email Sidebar -->
+    <div class="email-sidebar" id="emailSidebar">
+        <div class="email-sidebar-inner">
+            <!-- Compose Button -->
+            <div class="email-compose-btn">
+                <button class="btn-compose" id="btnCompose">
+                    <i class="fas fa-pen"></i>
+                    <span>Compose</span>
+                </button>
+            </div>
+
+            <!-- Mailbox Folders -->
+            <div class="email-filters">
+                <div class="email-filter-label">MAILBOX</div>
+                <ul class="email-filter-list" id="emailFilterList">
+                    <li class="email-filter-item active" data-filter="inbox">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>Inbox</span>
+                            <span class="email-filter-badge badge-primary">04</span>
+                        </a>
+                    </li>
+                    <li class="email-filter-item" data-filter="sent">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Sent</span>
+                        </a>
+                    </li>
+                    <li class="email-filter-item" data-filter="draft">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Draft</span>
+                        </a>
+                    </li>
+                    <li class="email-filter-item" data-filter="starred">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-star"></i>
+                            <span>Starred</span>
+                            <span class="email-filter-badge badge-warning">10</span>
+                        </a>
+                    </li>
+                    <li class="email-filter-item" data-filter="spam">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Spam</span>
+                        </a>
+                    </li>
+                    <li class="email-filter-item" data-filter="trash">
+                        <a href="javascript:void(0);" class="email-filter-link">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Trash</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Labels -->
+            <div class="email-filters">
+                <div class="email-filter-label">LABELS</div>
+                <ul class="email-label-list">
+                    <li class="email-label-item">
+                        <a href="javascript:void(0);" class="email-label-link" data-label="work">
+                            <span class="email-label-dot" style="background: #28c76f;"></span>
+                            <span>Work</span>
+                        </a>
+                    </li>
+                    <li class="email-label-item">
+                        <a href="javascript:void(0);" class="email-label-link" data-label="company">
+                            <span class="email-label-dot" style="background: #7367f0;"></span>
+                            <span>Company</span>
+                        </a>
+                    </li>
+                    <li class="email-label-item">
+                        <a href="javascript:void(0);" class="email-label-link" data-label="important">
+                            <span class="email-label-dot" style="background: #00cfe8;"></span>
+                            <span>Important</span>
+                        </a>
+                    </li>
+                    <li class="email-label-item">
+                        <a href="javascript:void(0);" class="email-label-link" data-label="private">
+                            <span class="email-label-dot" style="background: #ea5455;"></span>
+                            <span>Private</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Content Area -->
+    <div class="email-content" id="emailContent">
+        <!-- Email List View -->
+        <div class="email-list-view" id="emailListView">
+            <!-- Email List Toolbar -->
+            <div class="email-list-toolbar">
+                <div class="email-toolbar-left">
+                    <button class="email-sidebar-toggle" id="emailSidebarToggle" title="Toggle sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="email-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search mail" id="emailSearch" />
+                    </div>
+                </div>
+                <div class="email-toolbar-right">
+                    <button class="email-toolbar-btn" title="Refresh" id="btnRefresh">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="email-toolbar-btn email-action-btn" title="Delete" id="btnDeleteSelected" style="display:none;">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button class="email-toolbar-btn email-action-btn" title="Archive" id="btnArchiveSelected" style="display:none;">
+                        <i class="fas fa-archive"></i>
+                    </button>
+                    <div class="email-pagination">
+                        <span class="email-pagination-info" id="paginationInfo">1-10 of 653</span>
+                        <button class="email-toolbar-btn" title="Previous" id="btnPrevPage">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="email-toolbar-btn" title="Next" id="btnNextPage">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email List Items -->
+            <div class="email-list" id="emailList">
+                <!-- Emails will be rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Email Detail View (hidden by default) -->
+        <div class="email-detail-view" id="emailDetailView" style="display: none;">
+            <!-- Detail Toolbar -->
+            <div class="email-detail-toolbar">
+                <div class="email-detail-toolbar-left">
+                    <button class="email-toolbar-btn" id="btnBackToList" title="Back">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h5 class="email-detail-subject" id="emailDetailSubject"></h5>
+                    <span class="email-detail-label" id="emailDetailLabel"></span>
+                </div>
+                <div class="email-detail-toolbar-right">
+                    <button class="email-toolbar-btn" title="Print">
+                        <i class="fas fa-print"></i>
+                    </button>
+                    <button class="email-toolbar-btn email-detail-more" title="More" id="btnDetailMore">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detail Actions Bar -->
+            <div class="email-detail-actions">
+                <div class="email-detail-actions-left">
+                    <button class="email-toolbar-btn" title="Delete">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button class="email-toolbar-btn" title="Read/Unread">
+                        <i class="fas fa-envelope-open"></i>
+                    </button>
+                    <button class="email-toolbar-btn" title="Folder">
+                        <i class="fas fa-folder"></i>
+                    </button>
+                    <button class="email-toolbar-btn" title="Label">
+                        <i class="fas fa-tag"></i>
+                    </button>
+                </div>
+                <div class="email-detail-actions-right">
+                    <span class="email-pagination-info" id="detailPaginationInfo"></span>
+                    <button class="email-toolbar-btn" title="Previous email" id="btnPrevEmail">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="email-toolbar-btn" title="Next email" id="btnNextEmail">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Email Messages Thread -->
+            <div class="email-detail-content" id="emailDetailContent">
+                <!-- Email thread messages rendered by JS -->
+            </div>
+
+            <!-- Reply Box -->
+            <div class="email-reply-box" id="emailReplyBox">
+                <div class="email-reply-header">
+                    <span>Reply to <strong id="replyToName"></strong></span>
+                </div>
+                <div class="email-reply-editor" contenteditable="true" id="replyEditor" placeholder="Write your message..."></div>
+                <div class="email-reply-footer">
+                    <div class="email-reply-actions">
+                        <button class="btn-send" id="btnSendReply">
+                            <span>Send</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <button class="email-toolbar-btn" title="Attach file">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                    </div>
+                    <div class="email-reply-options">
+                        <button class="email-toolbar-btn" title="More options" id="btnReplyMore">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <button class="email-toolbar-btn" title="Delete draft">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Compose Email Modal -->
+<div class="email-compose-overlay" id="composeOverlay"></div>
+<div class="email-compose-modal" id="composeModal">
+    <div class="compose-header">
+        <h5>Compose Mail</h5>
+        <div class="compose-header-actions">
+            <button class="compose-action-btn" id="btnMinimizeCompose" title="Minimize">
+                <i class="fas fa-minus"></i>
+            </button>
+            <button class="compose-action-btn" id="btnFullscreenCompose" title="Fullscreen">
+                <i class="fas fa-expand"></i>
+            </button>
+            <button class="compose-action-btn" id="btnCloseCompose" title="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <div class="compose-body">
+        <div class="compose-field">
+            <label for="composeTo">To:</label>
+            <input type="text" id="composeTo" placeholder="Enter recipient email" />
+        </div>
+        <div class="compose-field">
+            <label for="composeSubject">Subject:</label>
+            <input type="text" id="composeSubject" placeholder="Enter subject" />
+        </div>
+        <div class="compose-cc-bcc">
+            <a href="javascript:void(0);" id="toggleCc">Cc</a>
+            <span>|</span>
+            <a href="javascript:void(0);" id="toggleBcc">Bcc</a>
+        </div>
+        <div class="compose-field compose-cc" id="composeCcField" style="display: none;">
+            <label for="composeCc">Cc:</label>
+            <input type="text" id="composeCc" placeholder="Enter Cc" />
+        </div>
+        <div class="compose-field compose-bcc" id="composeBccField" style="display: none;">
+            <label for="composeBcc">Bcc:</label>
+            <input type="text" id="composeBcc" placeholder="Enter Bcc" />
+        </div>
+        <div class="compose-editor" contenteditable="true" id="composeEditor" placeholder="Write your message..."></div>
+    </div>
+    <div class="compose-footer">
+        <div class="compose-footer-left">
+            <button class="btn-send" id="btnSend">
+                <span>Send</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+            <button class="email-toolbar-btn" title="Attach file">
+                <i class="fas fa-paperclip"></i>
+            </button>
+        </div>
+        <div class="compose-footer-right">
+            <button class="email-toolbar-btn" title="More options">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <button class="email-toolbar-btn" id="btnDeleteDraft" title="Delete">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Email Mobile Sidebar Overlay -->
+<div class="email-sidebar-overlay" id="emailSidebarOverlay"></div>
+
+@section Scripts {
+    <script src="~/js/email.js" asp-append-version="true"></script>
+}
