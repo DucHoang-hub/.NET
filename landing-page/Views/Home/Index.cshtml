@@ -1,0 +1,363 @@
+﻿@{
+    ViewData["Title"] = "Landing Page";
+}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero" id="landingHero">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                One dashboard to manage
+                <span class="gradient-text">all your businesses</span>
+            </h1>
+            <p class="hero-subtitle">
+                Production-ready &amp; easy to use Admin Template<br />
+                for Reliability and Customizability.
+            </p>
+            <a href="#landingPricing" class="btn btn-primary btn-lg hero-cta">
+                Get early access
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="hero-image">
+            <div class="dashboard-preview">
+                <div class="preview-header">
+                    <div class="preview-dots">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                    </div>
+                    <div class="preview-tabs">
+                        <span class="tab active">Dashboard</span>
+                        <span class="tab">Analytics</span>
+                        <span class="tab">Reports</span>
+                    </div>
+                </div>
+                <div class="preview-body">
+                    <div class="preview-sidebar">
+                        <div class="sidebar-item active"></div>
+                        <div class="sidebar-item"></div>
+                        <div class="sidebar-item"></div>
+                        <div class="sidebar-item"></div>
+                        <div class="sidebar-item"></div>
+                    </div>
+                    <div class="preview-content">
+                        <div class="preview-cards">
+                            <div class="preview-card pc-1">
+                                <div class="pc-icon"><i class="fas fa-chart-line"></i></div>
+                                <div class="pc-value">$42.5k</div>
+                                <div class="pc-label">Total Revenue</div>
+                                <div class="pc-bar"><span style="width:78%"></span></div>
+                            </div>
+                            <div class="preview-card pc-2">
+                                <div class="pc-icon"><i class="fas fa-users"></i></div>
+                                <div class="pc-value">8,549</div>
+                                <div class="pc-label">New Customers</div>
+                                <div class="pc-bar"><span style="width:62%"></span></div>
+                            </div>
+                            <div class="preview-card pc-3">
+                                <div class="pc-icon"><i class="fas fa-shopping-cart"></i></div>
+                                <div class="pc-value">1,423</div>
+                                <div class="pc-label">New Orders</div>
+                                <div class="pc-bar"><span style="width:45%"></span></div>
+                            </div>
+                        </div>
+                        <div class="preview-chart">
+                            <div class="chart-bars">
+                                <div class="chart-bar" style="height:40%"></div>
+                                <div class="chart-bar" style="height:65%"></div>
+                                <div class="chart-bar" style="height:55%"></div>
+                                <div class="chart-bar" style="height:80%"></div>
+                                <div class="chart-bar" style="height:70%"></div>
+                                <div class="chart-bar" style="height:90%"></div>
+                                <div class="chart-bar" style="height:60%"></div>
+                                <div class="chart-bar" style="height:75%"></div>
+                                <div class="chart-bar" style="height:85%"></div>
+                                <div class="chart-bar" style="height:50%"></div>
+                                <div class="chart-bar" style="height:95%"></div>
+                                <div class="chart-bar" style="height:68%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section class="features" id="landingFeatures">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Features</span>
+            <h2 class="section-title">Everything you need to start your next project</h2>
+            <p class="section-subtitle">Not just a set of tools, the package includes ready-to-deploy conceptual application.</p>
+        </div>
+        <div class="features-grid">
+            @foreach (var feature in ViewBag.Features as List<dynamic>)
+            {
+                <div class="feature-card">
+                    <div class="feature-icon" style="--icon-color: @feature.Color;">
+                        <i class="@feature.Icon"></i>
+                    </div>
+                    <h3 class="feature-title">@feature.Title</h3>
+                    <p class="feature-desc">@feature.Description</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS SECTION ===== -->
+<section class="testimonials" id="landingTestimonials">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Real Customers Reviews</span>
+            <h2 class="section-title">What people say</h2>
+            <p class="section-subtitle">See what our customers have to say about their experience.</p>
+        </div>
+        <div class="testimonials-slider">
+            <div class="testimonials-track" id="testimonialsTrack">
+                @foreach (var t in ViewBag.Testimonials as List<dynamic>)
+                {
+                    <div class="testimonial-card">
+                        <div class="testimonial-rating">
+                            @for (int i = 0; i < 5; i++)
+                            {
+                                <i class="fas fa-star"></i>
+                            }
+                        </div>
+                        <p class="testimonial-text">"@t.Text"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar" style="background: @t.AvatarGradient;">@t.Initials</div>
+                            <div class="author-info">
+                                <h4 class="author-name">@t.Name</h4>
+                                <span class="author-role">@t.Role</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="slider-controls">
+                <button class="slider-btn prev" id="prevBtn" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                <div class="slider-dots" id="sliderDots"></div>
+                <button class="slider-btn next" id="nextBtn" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TEAM SECTION ===== -->
+<section class="team" id="landingTeam">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Our Great Team</span>
+            <h2 class="section-title">Supported by Real People</h2>
+            <p class="section-subtitle">Who is behind these great-looking interfaces?</p>
+        </div>
+        <div class="team-grid">
+            @foreach (var member in ViewBag.TeamMembers as List<dynamic>)
+            {
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <div class="avatar-placeholder" style="background: @member.AvatarGradient;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                    <h4 class="team-name">@member.Name</h4>
+                    <span class="team-role">@member.Role</span>
+                    <div class="team-socials">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRICING SECTION ===== -->
+<section class="pricing" id="landingPricing">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Pricing Plans</span>
+            <h2 class="section-title">Tailored pricing plans designed for you</h2>
+            <p class="section-subtitle">All plans include 40+ advanced tools and features to boost your product.<br />Choose the best plan to fit your needs.</p>
+        </div>
+        <div class="pricing-toggle">
+            <span class="toggle-label active" id="monthlyLabel">Monthly</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="pricingToggle" />
+                <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label" id="annualLabel">Annual</span>
+            <span class="save-badge">Save up to 10%</span>
+        </div>
+        <div class="pricing-grid">
+            @foreach (var plan in ViewBag.PricingPlans as List<dynamic>)
+            {
+                <div class="pricing-card @(plan.IsPopular ? "popular" : "")">
+                    @if (plan.IsPopular)
+                    {
+                        <div class="popular-badge">Popular</div>
+                    }
+                    <div class="pricing-header">
+                        <div class="pricing-icon" style="color: #7367f0;"><i class="@plan.Icon"></i></div>
+                        <h3 class="plan-name">@plan.Name</h3>
+                        <p class="plan-tagline">@plan.Tagline</p>
+                    </div>
+                    <div class="pricing-price">
+                        <span class="currency">$</span>
+                        <span class="amount" data-monthly="@plan.MonthlyPrice" data-annual="@plan.AnnualPrice">@plan.MonthlyPrice</span>
+                        <span class="period">/month</span>
+                    </div>
+                    <ul class="pricing-features">
+                        @foreach (var feature in plan.Features as List<string>)
+                        {
+                            <li><i class="fas fa-check"></i> @feature</li>
+                        }
+                    </ul>
+                    <a href="#" class="btn @(plan.IsPopular ? "btn-primary" : "btn-outline-primary") btn-block">Get Started</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== STATS SECTION ===== -->
+<section class="stats">
+    <div class="container">
+        <div class="stats-grid">
+            @foreach (var stat in ViewBag.Stats as List<dynamic>)
+            {
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="@stat.Icon"></i></div>
+                    <h3 class="stat-value" data-target="@stat.Value">0</h3>
+                    <span class="stat-suffix">@stat.Suffix</span>
+                    <p class="stat-label">@stat.Label</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== FAQ SECTION ===== -->
+<section class="faq" id="landingFAQ">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">FAQ</span>
+            <h2 class="section-title">Frequently asked questions</h2>
+            <p class="section-subtitle">Browse through these FAQs to find answers to commonly asked questions.</p>
+        </div>
+        <div class="faq-grid">
+            <div class="faq-column">
+                @{
+                    var faqs = ViewBag.FAQs as List<dynamic>;
+                    int half = (int)Math.Ceiling(faqs.Count / 2.0);
+                }
+                @for (int i = 0; i < half; i++)
+                {
+                    <div class="faq-item @(i == 0 ? "active" : "")">
+                        <div class="faq-question">
+                            <h4>@faqs[i].Question</h4>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>@faqs[i].Answer</p>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="faq-column">
+                @for (int i = half; i < faqs.Count; i++)
+                {
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>@faqs[i].Question</h4>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>@faqs[i].Answer</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <div class="cta-bg-pattern"></div>
+            <h6 class="cta-label">Ready to Get Started?</h6>
+            <h2 class="cta-title">Start your project with a 14-day free trial</h2>
+            <a href="#" class="btn btn-white btn-lg">
+                Get Started
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CONTACT SECTION ===== -->
+<section class="contact" id="landingContact">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Contact Us</span>
+            <h2 class="section-title">Let's work together</h2>
+            <p class="section-subtitle">Any question or remark? Just write us a message.</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div class="contact-info-card">
+                    <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <span class="contact-label">Email</span>
+                        <a href="mailto:example@gmail.com" class="contact-value">example@gmail.com</a>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div>
+                        <span class="contact-label">Phone</span>
+                        <a href="tel:+1234568963" class="contact-value">+1234 568 963</a>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form-wrapper">
+                <h3 class="form-title">Send a message</h3>
+                <p class="form-subtitle">If you would like to discuss anything related to payment, account, licensing, partnerships, or have pre-sales questions, you're at the right place.</p>
+                <form class="contact-form" id="contactForm" asp-action="Contact" asp-controller="Home" method="post">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" name="FirstName" placeholder="John" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" name="LastName" placeholder="Doe" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="Email" placeholder="johndoe@gmail.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="Message" rows="4" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Inquiry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

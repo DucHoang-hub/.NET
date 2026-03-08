@@ -1,0 +1,229 @@
+@{
+    ViewData["Title"] = "Pricing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pricing.css" asp-append-version="true" />
+}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="pricing-hero">
+    <div class="container">
+        <h2 class="pricing-hero-title">Pricing Plans</h2>
+        <p class="pricing-hero-subtitle">
+            Get started with us - it's perfect for individuals and teams. Choose a subscription plan that meets your needs.
+        </p>
+
+        <!-- Toggle Monthly/Annual -->
+        <div class="pricing-toggle-wrapper">
+            <span class="toggle-label" id="pricingMonthlyLabel">Monthly</span>
+            <label class="pricing-switch">
+                <input type="checkbox" id="pricingPageToggle" />
+                <span class="pricing-slider"></span>
+            </label>
+            <span class="toggle-label active" id="pricingAnnualLabel">Annual</span>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRICING CARDS ===== -->
+<section class="pricing-cards-section">
+    <div class="container">
+        <div class="pricing-cards-grid">
+            @foreach (var plan in ViewBag.PricingPlans as List<dynamic>)
+            {
+                var isPro = plan.Name == "Pro";
+                <div class="pricing-plan-card @(isPro ? "popular" : "")">
+                    @if (isPro)
+                    {
+                        <div class="plan-badge">Popular</div>
+                    }
+                    <div class="plan-header">
+                        <h5 class="plan-name">@plan.Name</h5>
+                        @if (isPro)
+                        {
+                            <span class="plan-discount">@plan.Badge</span>
+                        }
+                    </div>
+                    <div class="plan-price">
+                        <span class="plan-currency">$</span>
+                        <span class="plan-amount" data-monthly="@plan.Price" data-annual="@plan.AnnualPrice">@plan.Price</span>
+                        <span class="plan-period">/month</span>
+                    </div>
+                    <p class="plan-description">@plan.Description</p>
+                    <ul class="plan-features-list">
+                        @foreach (var feature in plan.Features as List<dynamic>)
+                        {
+                            <li class="@(feature.Included ? "included" : "excluded")">
+                                <i class="fas @(feature.Included ? "fa-check-circle" : "fa-times-circle")"></i>
+                                <span>@feature.Text</span>
+                            </li>
+                        }
+                    </ul>
+                    <a href="/Home/Payment" class="plan-btn @(isPro ? "plan-btn-primary" : "plan-btn-outline")">Get Started</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== FREE TRIAL CTA ===== -->
+<section class="free-trial-section">
+    <div class="container">
+        <div class="free-trial-card">
+            <h3 class="free-trial-title">Still not convinced? Start with a 14-day FREE trial!</h3>
+            <p class="free-trial-text">
+                You will get full access to with all the features for 14 days.
+            </p>
+            <a href="/Home/Payment" class="free-trial-btn">
+                Start 14-day FREE trial <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== COMPARISON TABLE ===== -->
+<section class="comparison-section">
+    <div class="container">
+        <h2 class="section-title">Pick a plan that works best for you</h2>
+        <p class="section-subtitle">Stay cool, we have a 48-hour money back guarantee!</p>
+
+        <div class="comparison-table-wrapper">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th class="feature-col">Features</th>
+                        <th class="plan-col">
+                            <span class="col-plan-name">Starter</span>
+                        </th>
+                        <th class="plan-col highlight-col">
+                            <span class="col-plan-name">Pro</span>
+                        </th>
+                        <th class="plan-col">
+                            <span class="col-plan-name">Enterprise</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in ViewBag.ComparisonFeatures as List<dynamic>)
+                    {
+                        foreach (var item in group.Items as List<dynamic>)
+                        {
+                            <tr>
+                                <td class="feature-name">@item.Name</td>
+                                <td class="plan-value">
+                                    @if (item.Starter is bool starterBool)
+                                    {
+                                        if (starterBool)
+                                        { <i class="fas fa-check text-success"></i> }
+                                        else
+                                        { <i class="fas fa-times text-muted"></i> }
+                                    }
+                                    else
+                                    { <span>@item.Starter</span> }
+                                </td>
+                                <td class="plan-value highlight-col">
+                                    @if (item.Pro is bool proBool)
+                                    {
+                                        if (proBool)
+                                        { <i class="fas fa-check text-success"></i> }
+                                        else
+                                        { <i class="fas fa-times text-muted"></i> }
+                                    }
+                                    else
+                                    { <span>@item.Pro</span> }
+                                </td>
+                                <td class="plan-value">
+                                    @if (item.Enterprise is bool entBool)
+                                    {
+                                        if (entBool)
+                                        { <i class="fas fa-check text-success"></i> }
+                                        else
+                                        { <i class="fas fa-times text-muted"></i> }
+                                    }
+                                    else
+                                    { <span>@item.Enterprise</span> }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td><a href="/Home/Payment" class="table-btn table-btn-outline">Choose Plan</a></td>
+                        <td class="highlight-col"><a href="/Home/Payment" class="table-btn table-btn-primary">Choose Plan</a></td>
+                        <td><a href="/Home/Payment" class="table-btn table-btn-outline">Choose Plan</a></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FAQ SECTION ===== -->
+<section class="pricing-faq-section">
+    <div class="container">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">Let us help answer the most common questions you might have.</p>
+
+        <div class="pricing-faq-grid">
+            <div class="faq-image-col">
+                <div class="faq-illustration">
+                    <i class="fas fa-question-circle"></i>
+                    <div class="faq-deco faq-deco-1"></div>
+                    <div class="faq-deco faq-deco-2"></div>
+                    <div class="faq-deco faq-deco-3"></div>
+                </div>
+            </div>
+            <div class="faq-content-col">
+                @foreach (var faq in ViewBag.FAQs as List<dynamic>)
+                {
+                    <div class="pricing-faq-item">
+                        <button class="pricing-faq-question" type="button">
+                            <span>@faq.Question</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="pricing-faq-answer">
+                            <p>@faq.Answer</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Pricing Toggle
+            const toggle = document.getElementById('pricingPageToggle');
+            const monthlyLabel = document.getElementById('pricingMonthlyLabel');
+            const annualLabel = document.getElementById('pricingAnnualLabel');
+
+            if (toggle) {
+                toggle.addEventListener('change', () => {
+                    const isAnnual = toggle.checked;
+                    monthlyLabel.classList.toggle('active', !isAnnual);
+                    annualLabel.classList.toggle('active', isAnnual);
+
+                    document.querySelectorAll('.plan-amount').forEach(el => {
+                        el.textContent = isAnnual ? el.dataset.annual : el.dataset.monthly;
+                    });
+                });
+            }
+
+            // FAQ Accordion
+            document.querySelectorAll('.pricing-faq-question').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = btn.closest('.pricing-faq-item');
+                    const isActive = item.classList.contains('active');
+                    document.querySelectorAll('.pricing-faq-item').forEach(i => i.classList.remove('active'));
+                    if (!isActive) item.classList.add('active');
+                });
+            });
+        });
+    </script>
+}

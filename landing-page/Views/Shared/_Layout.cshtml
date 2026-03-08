@@ -1,0 +1,143 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Frest - Production-ready & easy to use Admin Dashboard Template for reliability and customizability." />
+    <title>@ViewData["Title"] - Frest Admin Template</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="30" height="24" viewBox="0 0 30 24" fill="none">
+                        <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="currentColor" />
+                        <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="currentColor" opacity="0.6" />
+                    </svg>
+                </div>
+                <span class="logo-text">Frest</span>
+            </a>
+            <div class="nav-menu" id="navMenu">
+                <a href="#landingHero" class="nav-link active">Home</a>
+                <a href="#landingFeatures" class="nav-link">Features</a>
+                <a href="#landingTeam" class="nav-link">Team</a>
+                <a href="#landingFAQ" class="nav-link">FAQ</a>
+                <a href="#landingContact" class="nav-link">Contact us</a>
+                <div class="nav-dropdown">
+                    <a href="javascript:void(0)" class="nav-link dropdown-toggle">
+                        Pages <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-section">
+                            <span class="dropdown-label">Other</span>
+                            <a href="/Home/Pricing" class="dropdown-item">Pricing</a>
+                            <a href="#" class="dropdown-item">Payment</a>
+                            <a href="#" class="dropdown-item">Checkout</a>
+                            <a href="#" class="dropdown-item">Help Center</a>
+                        </div>
+                        <div class="dropdown-section">
+                            <span class="dropdown-label">Auth Demo</span>
+                            <a href="@Url.Action("Login", "Account")" class="dropdown-item">Login</a>
+                            <a href="@Url.Action("Register", "Account")" class="dropdown-item">Register</a>
+                            <a href="@Url.Action("ForgotPassword", "Account")" class="dropdown-item">Forgot Password</a>
+                            <a href="@Url.Action("ResetPassword", "Account")" class="dropdown-item">Reset Password</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <div class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-sm nav-cta">Login / Register</a>
+                <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    @RenderBody()
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="/" class="nav-logo">
+                        <div class="logo-icon">
+                            <svg width="30" height="24" viewBox="0 0 30 24" fill="none">
+                                <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="currentColor" />
+                                <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="currentColor" opacity="0.6" />
+                            </svg>
+                        </div>
+                        <span class="logo-text">Frest</span>
+                    </a>
+                    <p class="footer-desc">Most developer friendly & highly customisable Admin Dashboard Template.</p>
+                    <div class="footer-download">
+                        <a href="#" class="download-badge">
+                            <i class="fab fa-apple"></i>
+                            <div>
+                                <span>Download on the</span>
+                                <strong>App Store</strong>
+                            </div>
+                        </a>
+                        <a href="#" class="download-badge">
+                            <i class="fab fa-google-play"></i>
+                            <div>
+                                <span>GET IT ON</span>
+                                <strong>Google Play</strong>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Demos</h4>
+                    <ul>
+                        <li><a href="#">Vertical Layout</a></li>
+                        <li><a href="#">Horizontal Layout</a></li>
+                        <li><a href="#">Bordered Layout</a></li>
+                        <li><a href="#">Semi Dark Layout</a></li>
+                        <li><a href="#">Dark Layout</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Pages</h4>
+                    <ul>
+                        <li><a href="/Home/Pricing">Pricing</a></li>
+                        <li><a href="#">Payment <span class="new-badge">New</span></a></li>
+                        <li><a href="#">Checkout</a></li>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Login/Register</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; @DateTime.Now.Year Frest. Made with <i class="fas fa-heart" style="color: #ea5455;"></i> by Pixinvent</p>
+                <div class="footer-socials">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== BACK TO TOP ===== -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

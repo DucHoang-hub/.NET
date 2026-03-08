@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Frest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Header / Logo -->
+        <div class="sidebar-header">
+            <a href="/Dashboard" class="sidebar-logo">
+                <svg width="30" height="24" viewBox="0 0 30 24" fill="none" class="sidebar-logo-icon">
+                    <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="#ff9f43"/>
+                    <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="#7367f0"/>
+                </svg>
+                <span class="sidebar-logo-text">Frest</span>
+            </a>
+            <button class="sidebar-toggle-pin" id="sidebarPin" aria-label="Pin sidebar">
+                <i class="fas fa-circle" style="font-size: 0.5rem;"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-menu" id="sidebarMenu">
+            <ul class="menu-list">
+
+                <!-- ===== Dashboards ===== -->
+                <li class="menu-item has-submenu active">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-home menu-icon"></i>
+                        <span class="menu-text">Dashboards</span>
+                        <span class="menu-badge bg-danger">5</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item active">
+                            <a href="/Dashboard" class="menu-link">
+                                <span class="menu-text">Analytics</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Dashboard" class="menu-link">
+                                <span class="menu-text">eCommerce</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ===== Front Pages ===== -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-file-alt menu-icon"></i>
+                        <span class="menu-text">Front Pages</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="/" class="menu-link" target="_blank">
+                                <span class="menu-text">Landing</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Account/Login" class="menu-link" target="_blank">
+                                <span class="menu-text">Login</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Account/Register" class="menu-link" target="_blank">
+                                <span class="menu-text">Register</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/Home/Pricing" class="menu-link" target="_blank">
+                                <span class="menu-text">Pricing</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link" target="_blank">
+                                <span class="menu-text">Payment</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link" target="_blank">
+                                <span class="menu-text">Checkout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ===== APPS & PAGES Section ===== -->
+                <li class="menu-section">APPS & PAGES</li>
+
+                <!-- Email -->
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-envelope menu-icon"></i>
+                        <span class="menu-text">Email</span>
+                    </a>
+                </li>
+
+                <!-- Calendar -->
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-calendar-alt menu-icon"></i>
+                        <span class="menu-text">Calendar</span>
+                    </a>
+                </li>
+
+                <!-- Kanban -->
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-th-large menu-icon"></i>
+                        <span class="menu-text">Kanban</span>
+                    </a>
+                </li>
+
+                <!-- eCommerce -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-shopping-cart menu-icon"></i>
+                        <span class="menu-text">eCommerce</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Shop</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Product Detail</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Wishlist</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Checkout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Logistic -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-truck menu-icon"></i>
+                        <span class="menu-text">Logistics</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Fleet</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Invoice -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-file-invoice menu-icon"></i>
+                        <span class="menu-text">Invoice</span>
+                        <span class="menu-badge bg-danger">4</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">List</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Preview</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Add</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Users -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-user menu-icon"></i>
+                        <span class="menu-text">Users</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">List</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">View</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Roles & Permissions -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-shield-alt menu-icon"></i>
+                        <span class="menu-text">Roles & Permissions</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Roles</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Permissions</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Pages -->
+                <li class="menu-item has-submenu">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-copy menu-icon"></i>
+                        <span class="menu-text">Pages</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Account Settings</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Profile</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">FAQ</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Pricing</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="#" class="menu-link">
+                                <span class="menu-text">Misc</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT AREA ===== -->
+    <div class="main-wrapper" id="mainWrapper">
+        <!-- Top Navbar -->
+        <nav class="topbar" id="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggler" id="sidebarToggler" aria-label="Toggle sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search (Ctrl+/)" id="topbarSearch" />
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="topbar-icon-btn" title="Language">
+                    <i class="fas fa-globe"></i>
+                </button>
+                <button class="topbar-icon-btn" title="Theme">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button class="topbar-icon-btn" title="Grid">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button class="topbar-icon-btn has-badge" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="icon-badge">5</span>
+                </button>
+                <div class="topbar-user" id="topbarUser">
+                    <div class="user-avatar">
+                        <div class="avatar-circle">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span class="avatar-status online"></span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <main class="page-content" id="pageContent">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

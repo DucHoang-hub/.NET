@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Frest Admin Template - Authentication" />
+    <title>@ViewData["Title"] - Frest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-page">
+    <!-- Background Decorations -->
+    <div class="auth-bg">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-dots"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+
+    <!-- Auth Card -->
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <!-- Logo -->
+            <div class="auth-logo">
+                <a href="/">
+                    <svg width="34" height="28" viewBox="0 0 30 24" fill="none" class="logo-svg">
+                        <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="#ff9f43"/>
+                        <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="#7367f0"/>
+                    </svg>
+                    <span class="auth-logo-text">Frest</span>
+                </a>
+            </div>
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
