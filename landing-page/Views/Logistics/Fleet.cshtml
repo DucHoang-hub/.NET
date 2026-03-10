@@ -1,0 +1,957 @@
+@{
+    ViewData["Title"] = "Fleet";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .fleet-page {
+            padding: 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header h4 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin-bottom: 0.5rem;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #b9b9c3;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: "/";
+            margin: 0 0.5rem;
+            color: #b9b9c3;
+        }
+
+        .breadcrumb-item.active {
+            color: #5e5873;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 24px 0 rgba(34, 41, 47, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary {
+            background: rgba(115, 103, 240, 0.12);
+            color: #7367f0;
+        }
+
+        .stat-icon.success {
+            background: rgba(40, 199, 111, 0.12);
+            color: #28c76f;
+        }
+
+        .stat-icon.warning {
+            background: rgba(255, 159, 67, 0.12);
+            color: #ff9f43;
+        }
+
+        .stat-icon.danger {
+            background: rgba(234, 84, 85, 0.12);
+            color: #ea5455;
+        }
+
+        .stat-content h3 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-content p {
+            font-size: 0.875rem;
+            color: #b9b9c3;
+            margin: 0;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-trend.up {
+            color: #28c76f;
+        }
+
+        .stat-trend.down {
+            color: #ea5455;
+        }
+
+        /* Fleet Table */
+        .fleet-table-card {
+            background: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 24px 0 rgba(34, 41, 47, 0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #ebe9f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .table-header h5 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin: 0;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #d8d6de;
+            border-radius: 0.357rem;
+            font-size: 0.875rem;
+            width: 250px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b9b9c3;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.357rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #7367f0;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #5e50ee;
+            box-shadow: 0 8px 25px -8px #7367f0;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #d8d6de;
+            color: #5e5873;
+        }
+
+        .btn-outline:hover {
+            background: #f8f8f8;
+        }
+
+        /* Table */
+        .fleet-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .fleet-table thead {
+            background: #f8f8f8;
+        }
+
+        .fleet-table th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5e5873;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .fleet-table td {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #ebe9f1;
+            font-size: 0.875rem;
+            color: #5e5873;
+        }
+
+        .fleet-table tbody tr:hover {
+            background: #f8f8f8;
+        }
+
+        .fleet-table tbody tr.selected {
+            background: rgba(115, 103, 240, 0.1);
+            border-left: 3px solid #7367f0;
+        }
+
+        .fleet-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .vehicle-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .vehicle-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: rgba(115, 103, 240, 0.12);
+            color: #7367f0;
+        }
+
+        .vehicle-details h6 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .vehicle-details p {
+            font-size: 0.75rem;
+            color: #b9b9c3;
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-badge.on-route {
+            background: rgba(40, 199, 111, 0.12);
+            color: #28c76f;
+        }
+
+        .status-badge.loading {
+            background: rgba(255, 159, 67, 0.12);
+            color: #ff9f43;
+        }
+
+        .status-badge.unloading {
+            background: rgba(0, 207, 232, 0.12);
+            color: #00cfe8;
+        }
+
+        .status-badge.waiting {
+            background: rgba(234, 84, 85, 0.12);
+            color: #ea5455;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ebe9f1;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #7367f0;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.success {
+            background: #28c76f;
+        }
+
+        .progress-fill.warning {
+            background: #ff9f43;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.357rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            color: #b9b9c3;
+        }
+
+        .btn-icon:hover {
+            background: #f8f8f8;
+            color: #7367f0;
+        }
+
+        /* Pagination */
+        .table-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #ebe9f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: #b9b9c3;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .pagination li {
+            display: flex;
+        }
+
+        .pagination button {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d8d6de;
+            background: #fff;
+            color: #5e5873;
+            border-radius: 0.357rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover {
+            background: #7367f0;
+            color: #fff;
+            border-color: #7367f0;
+        }
+
+        .pagination button.active {
+            background: #7367f0;
+            color: #fff;
+            border-color: #7367f0;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+}
+
+<div class="fleet-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h4>Fleet</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Dashboard">Home</a></li>
+                <li class="breadcrumb-item"><a href="#">Logistics</a></li>
+                <li class="breadcrumb-item active">Fleet</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>42</h3>
+                    <p>Total Vehicles</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12.5%</span>
+                    </div>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="fas fa-truck"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>28</h3>
+                    <p>On Route</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8.2%</span>
+                    </div>
+                </div>
+                <div class="stat-icon success">
+                    <i class="fas fa-route"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>8</h3>
+                    <p>Loading/Unloading</p>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>3.1%</span>
+                    </div>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="fas fa-boxes"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>6</h3>
+                    <p>Waiting</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>2.4%</span>
+                    </div>
+                </div>
+                <div class="stat-icon danger">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Table -->
+    <div class="fleet-table-card">
+        <div class="table-header">
+            <h5>Fleet Management</h5>
+            <div class="table-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search vehicle..." />
+                </div>
+                <button class="btn btn-outline">
+                    <i class="fas fa-filter"></i>
+                    Filter
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add Vehicle
+                </button>
+            </div>
+        </div>
+
+        <table class="fleet-table">
+            <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Location</th>
+                    <th>Starting Route</th>
+                    <th>Ending Route</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-lat="21.0285" data-lng="105.8542">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-342808</h6>
+                                <p>Scania 2021</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Hà Nội</td>
+                    <td>Hà Nội</td>
+                    <td>Thái Bình</td>
+                    <td><span class="status-badge on-route">Đang vận chuyển</span></td>
+                    <td>
+                        <div>72%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 72%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(21.0285, 105.8542, 'VN-342808')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-lat="20.4464" data-lng="106.3369">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-954784</h6>
+                                <p>Volvo 2019</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Thái Bình</td>
+                    <td>Thái Bình</td>
+                    <td>Phú Thọ</td>
+                    <td><span class="status-badge loading">Đang tải hàng</span></td>
+                    <td>
+                        <div>15%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill warning" style="width: 15%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(20.4464, 106.3369, 'VN-954784')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-lat="21.2819" data-lng="105.2281">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-342809</h6>
+                                <p>Mercedes 2022</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Phú Thọ</td>
+                    <td>Phú Thọ</td>
+                    <td>Bắc Ninh</td>
+                    <td><span class="status-badge on-route">Đang vận chuyển</span></td>
+                    <td>
+                        <div>58%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 58%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(21.2819, 105.2281, 'VN-342809')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-lat="21.1861" data-lng="106.0763">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-745621</h6>
+                                <p>MAN 2020</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Bắc Ninh</td>
+                    <td>Bắc Ninh</td>
+                    <td>Hà Nội</td>
+                    <td><span class="status-badge unloading">Đang dỡ hàng</span></td>
+                    <td>
+                        <div>92%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 92%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(21.1861, 106.0763, 'VN-745621')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-lat="21.0285" data-lng="105.8542">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-231456</h6>
+                                <p>Iveco 2021</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Hà Nội</td>
+                    <td>Hà Nội</td>
+                    <td>Thái Bình</td>
+                    <td><span class="status-badge waiting">Đang chờ</span></td>
+                    <td>
+                        <div>0%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(21.0285, 105.8542, 'VN-231456')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-lat="21.2819" data-lng="105.2281">
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <h6>VN-889234</h6>
+                                <p>DAF 2023</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>Phú Thọ</td>
+                    <td>Phú Thọ</td>
+                    <td>Bắc Ninh</td>
+                    <td><span class="status-badge on-route">Đang vận chuyển</span></td>
+                    <td>
+                        <div>45%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 45%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" title="View" onclick="showOnMap(21.2819, 105.2281, 'VN-889234')">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="table-footer">
+            <div class="pagination-info">
+                Showing 1 to 6 of 42 entries
+            </div>
+            <ul class="pagination">
+                <li><button disabled><i class="fas fa-chevron-left"></i></button></li>
+                <li><button class="active">1</button></li>
+                <li><button>2</button></li>
+                <li><button>3</button></li>
+                <li><button>4</button></li>
+                <li><button>5</button></li>
+                <li><button><i class="fas fa-chevron-right"></i></button></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="fleet-table-card" style="margin-top: 1.5rem;">
+        <div class="table-header">
+            <h5>Bản Đồ Theo Dõi Xe</h5>
+        </div>
+        <div id="fleetMap" style="height: 500px; width: 100%;"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Leaflet.js CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize map centered on Vietnam (Hà Nội)
+        const map = L.map('fleetMap').setView([21.0285, 105.8542], 8);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Custom truck icon with pulsing animation
+        const truckIcon = L.divIcon({
+            html: '<div class="truck-marker"><i class="fas fa-truck"></i></div>',
+            className: 'custom-truck-icon',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        // Add CSS for pulsing animation
+        const style = document.createElement('style');
+        style.textContent = `
+            .truck-marker {
+                position: relative;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .truck-marker i {
+                color: #7367f0;
+                font-size: 24px;
+                z-index: 2;
+                filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            }
+            .truck-marker::before {
+                content: '';
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                background: rgba(115, 103, 240, 0.3);
+                border-radius: 50%;
+                animation: pulse 2s infinite;
+            }
+            @@keyframes pulse {
+                0% {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+                50% {
+                    transform: scale(1.5);
+                    opacity: 0.5;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+            }
+            .custom-truck-icon {
+                background: transparent !important;
+                border: none !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Vehicle data with coordinates
+        const vehicles = [
+            { id: 'VN-342808', name: 'Scania 2021', lat: 21.0285, lng: 105.8542, location: 'Hà Nội', route: 'Hà Nội → Thái Bình', status: 'Đang vận chuyển', progress: '72%' },
+            { id: 'VN-954784', name: 'Volvo 2019', lat: 20.4464, lng: 106.3369, location: 'Thái Bình', route: 'Thái Bình → Phú Thọ', status: 'Đang tải hàng', progress: '15%' },
+            { id: 'VN-342809', name: 'Mercedes 2022', lat: 21.2819, lng: 105.2281, location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh', status: 'Đang vận chuyển', progress: '58%' },
+            { id: 'VN-745621', name: 'MAN 2020', lat: 21.1861, lng: 106.0763, location: 'Bắc Ninh', route: 'Bắc Ninh → Hà Nội', status: 'Đang dỡ hàng', progress: '92%' },
+            { id: 'VN-231456', name: 'Iveco 2021', lat: 21.0285, lng: 105.8542, location: 'Hà Nội', route: 'Hà Nội → Thái Bình', status: 'Đang chờ', progress: '0%' },
+            { id: 'VN-889234', name: 'DAF 2023', lat: 21.2819, lng: 105.2281, location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh', status: 'Đang vận chuyển', progress: '45%' }
+        ];
+
+        // Add markers for each vehicle
+        const markers = {};
+        vehicles.forEach(vehicle => {
+            const marker = L.marker([vehicle.lat, vehicle.lng], { icon: truckIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div style="font-family: Inter, sans-serif;">
+                        <h6 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #5e5873;">
+                            <i class="fas fa-truck" style="color: #7367f0;"></i> ${vehicle.id}
+                        </h6>
+                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
+                            <strong>Xe:</strong> ${vehicle.name}
+                        </p>
+                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
+                            <strong>Vị trí:</strong> ${vehicle.location}
+                        </p>
+                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
+                            <strong>Tuyến đường:</strong> ${vehicle.route}
+                        </p>
+                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
+                            <strong>Trạng thái:</strong> ${vehicle.status}
+                        </p>
+                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
+                            <strong>Tiến độ:</strong> ${vehicle.progress}
+                        </p>
+                    </div>
+                `);
+            markers[vehicle.id] = marker;
+        });
+
+        // Function to show vehicle on map
+        window.showOnMap = function(lat, lng, vehicleId) {
+            // Zoom to vehicle location with smooth animation
+            map.flyTo([lat, lng], 14, {
+                duration: 1.5,
+                easeLinearity: 0.5
+            });
+            
+            // Open popup after animation
+            setTimeout(() => {
+                if (markers[vehicleId]) {
+                    markers[vehicleId].openPopup();
+                }
+            }, 1500);
+            
+            // Highlight selected row
+            document.querySelectorAll('.fleet-table tbody tr').forEach(row => {
+                row.classList.remove('selected');
+            });
+            
+            const selectedRow = Array.from(document.querySelectorAll('.fleet-table tbody tr')).find(row => {
+                return row.querySelector('.vehicle-details h6').textContent === vehicleId;
+            });
+            
+            if (selectedRow) {
+                selectedRow.classList.add('selected');
+                // Scroll to row if not visible
+                selectedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        };
+
+        // Add click event to table rows
+        document.querySelectorAll('.fleet-table tbody tr').forEach(row => {
+            row.style.cursor = 'pointer';
+            row.addEventListener('click', function(e) {
+                // Don't trigger if clicking on action buttons
+                if (e.target.closest('.action-buttons')) return;
+                
+                const lat = parseFloat(this.dataset.lat);
+                const lng = parseFloat(this.dataset.lng);
+                const vehicleId = this.querySelector('.vehicle-details h6').textContent;
+                
+                if (lat && lng) {
+                    showOnMap(lat, lng, vehicleId);
+                }
+            });
+            
+            // Add hover effect hint
+            row.title = 'Click để xem vị trí trên bản đồ';
+        });
+
+        // Auto-update vehicle positions (simulation)
+        setInterval(() => {
+            vehicles.forEach(vehicle => {
+                if (vehicle.status === 'Đang vận chuyển') {
+                    // Simulate movement (small random changes)
+                    const newLat = vehicle.lat + (Math.random() - 0.5) * 0.01;
+                    const newLng = vehicle.lng + (Math.random() - 0.5) * 0.01;
+                    
+                    if (markers[vehicle.id]) {
+                        markers[vehicle.id].setLatLng([newLat, newLng]);
+                    }
+                    
+                    vehicle.lat = newLat;
+                    vehicle.lng = newLng;
+                }
+            });
+        }, 5000); // Update every 5 seconds
+    </script>
+}
