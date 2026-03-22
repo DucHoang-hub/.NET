@@ -1,0 +1,259 @@
+@{
+    ViewData["Title"] = "Invoice Detail";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/invoice-detail.css" asp-append-version="true" />
+}
+
+<div class="invoice-detail-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h4>Invoice Detail</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Dashboard">Home</a></li>
+                <li class="breadcrumb-item"><a href="/Invoice">Invoice</a></li>
+                <li class="breadcrumb-item active">Detail</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="invoice-detail-layout">
+        <!-- Main Invoice Content -->
+        <div class="invoice-detail-card">
+            <!-- Invoice Header -->
+            <div class="invoice-header">
+                <div class="invoice-logo">
+                    <svg width="34" height="28" viewBox="0 0 30 24" fill="none">
+                        <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="#ff9f43"/>
+                        <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="#7367f0"/>
+                    </svg>
+                    <span class="logo-text">Frest</span>
+                </div>
+                <div class="invoice-header-right">
+                    <h2 class="invoice-number" id="invoiceNumber">INVOICE #86423</h2>
+                    <div class="invoice-dates">
+                        <div class="date-row">
+                            <span class="date-label">Date Issues:</span>
+                            <span class="date-value" id="dateIssued">April 25, 2021</span>
+                        </div>
+                        <div class="date-row">
+                            <span class="date-label">Date Due:</span>
+                            <span class="date-value" id="dateDue">May 25, 2021</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sender Address -->
+            <div class="invoice-sender-address">
+                <p>LandMark 72, 888 Phạm Hùng</p>
+                <p>Cầu Giấy - Hà Nội, Việt Nam</p>
+                <p>+84 909 999 9998</p>
+            </div>
+
+            <hr class="invoice-divider" />
+
+            <!-- Invoice To / Bill To -->
+            <div class="invoice-parties">
+                <div class="invoice-to">
+                    <h6>Invoice To:</h6>
+                    <p class="party-name" id="clientName">Thomas shelby</p>
+                    <p id="clientCompany">Shelby Company Limited</p>
+                    <p id="clientAddress">Small Heath, B10 0HF, UK</p>
+                    <p id="clientPhone">718-986-6062</p>
+                    <p id="clientEmail">peakyFBlinders@gmail.com</p>
+                </div>
+                <div class="bill-to">
+                    <h6>Bill To:</h6>
+                    <div class="bill-detail">
+                        <span class="bill-label">Total Due:</span>
+                        <span class="bill-value" id="totalDue">$12,110.55</span>
+                    </div>
+                    <div class="bill-detail">
+                        <span class="bill-label">Bank name:</span>
+                        <span class="bill-value">American Bank</span>
+                    </div>
+                    <div class="bill-detail">
+                        <span class="bill-label">Country:</span>
+                        <span class="bill-value">United States</span>
+                    </div>
+                    <div class="bill-detail">
+                        <span class="bill-label">IBAN:</span>
+                        <span class="bill-value">ETD95476213874685</span>
+                    </div>
+                    <div class="bill-detail">
+                        <span class="bill-label">SWIFT code:</span>
+                        <span class="bill-value">BR91905</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="invoice-divider" />
+
+            <!-- Invoice Items Table -->
+            <div class="invoice-items-wrapper">
+                <table class="invoice-items-table">
+                    <thead>
+                        <tr>
+                            <th>ITEM</th>
+                            <th>DESCRIPTION</th>
+                            <th>COST</th>
+                            <th>QTY</th>
+                            <th>PRICE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceItemsBody">
+                        <tr>
+                            <td>Frest Admin Template</td>
+                            <td>HTML Admin Template</td>
+                            <td>$32</td>
+                            <td>1</td>
+                            <td>$32.00</td>
+                        </tr>
+                        <tr>
+                            <td>Frest Admin Template</td>
+                            <td>Angular Admin Template</td>
+                            <td>$22</td>
+                            <td>1</td>
+                            <td>$22.00</td>
+                        </tr>
+                        <tr>
+                            <td>Apex Admin Template</td>
+                            <td>HTML Admin Template</td>
+                            <td>$17</td>
+                            <td>2</td>
+                            <td>$34.00</td>
+                        </tr>
+                        <tr>
+                            <td>Robust Admin Template</td>
+                            <td>React Admin Template</td>
+                            <td>$66</td>
+                            <td>1</td>
+                            <td>$66.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="invoice-divider" />
+
+            <!-- Invoice Summary -->
+            <div class="invoice-summary">
+                <div class="invoice-summary-left">
+                    <p><strong>Salesperson:</strong> Alfie Solomons</p>
+                    <p>Thanks for your business</p>
+                </div>
+                <div class="invoice-summary-right">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>$154.25</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount:</span>
+                        <span>$00.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax:</span>
+                        <span>$50.00</span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>Total:</span>
+                        <span>$204.25</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="invoice-divider" />
+
+            <!-- Note -->
+            <div class="invoice-note">
+                <p><strong>Note:</strong> It was a pleasure working with you and your team. We hope you will keep us in mind for future freelance projects. Thank You!</p>
+            </div>
+        </div>
+
+        <!-- Action Sidebar -->
+        <div class="invoice-actions-sidebar">
+            <button class="btn-action btn-send" onclick="sendInvoice()">
+                <i class="fas fa-paper-plane"></i>
+                Send Invoice
+            </button>
+            <button class="btn-action btn-download" onclick="downloadInvoice()">
+                Download
+            </button>
+            <button class="btn-action btn-print" onclick="printInvoice()">
+                Print
+            </button>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Get invoice ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const invoiceId = urlParams.get('id') || '86423';
+        
+        // Update invoice number display
+        document.getElementById('invoiceNumber').textContent = `INVOICE #${invoiceId}`;
+        document.title = `Invoice #${invoiceId} - Frest Admin`;
+
+        function sendInvoice() {
+            showToast('Invoice sent successfully!', 'success');
+        }
+
+        function downloadInvoice() {
+            showToast('Invoice downloaded!', 'success');
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function editInvoice() {
+            showToast('Edit mode coming soon', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: '#28c76f',
+                danger: '#ea5455',
+                info: '#00cfe8',
+                warning: '#ff9f43'
+            };
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 1.5rem;
+                right: 1.5rem;
+                background: ${colors[type] || colors.info};
+                color: #fff;
+                padding: 0.875rem 1.5rem;
+                border-radius: 0.5rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+                z-index: 9999;
+                box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+                transform: translateX(120%);
+                transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                max-width: 400px;
+            `;
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.style.transform = 'translateX(0)';
+            });
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+    </script>
+}

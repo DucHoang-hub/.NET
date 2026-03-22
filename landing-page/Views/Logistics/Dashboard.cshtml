@@ -1,0 +1,374 @@
+@{
+    ViewData["Title"] = "Logistics Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .logistics-dashboard {
+            padding: 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header h4 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin-bottom: 0.5rem;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #b9b9c3;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: "/";
+            margin: 0 0.5rem;
+            color: #b9b9c3;
+        }
+
+        .breadcrumb-item.active {
+            color: #5e5873;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 24px 0 rgba(34, 41, 47, 0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #ebe9f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h5 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            grid-column: span 3;
+            padding: 1.5rem;
+        }
+
+        .stat-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .stat-info h3 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            font-size: 0.875rem;
+            color: #b9b9c3;
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary {
+            background: rgba(115, 103, 240, 0.12);
+            color: #7367f0;
+        }
+
+        .stat-icon.success {
+            background: rgba(40, 199, 111, 0.12);
+            color: #28c76f;
+        }
+
+        .stat-icon.warning {
+            background: rgba(255, 159, 67, 0.12);
+            color: #ff9f43;
+        }
+
+        .stat-icon.info {
+            background: rgba(0, 207, 232, 0.12);
+            color: #00cfe8;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-trend.up {
+            color: #28c76f;
+        }
+
+        .stat-trend.down {
+            color: #ea5455;
+        }
+
+        /* Chart Cards */
+        .chart-card {
+            grid-column: span 8;
+        }
+
+        .shipment-card {
+            grid-column: span 4;
+        }
+
+        .delivery-card {
+            grid-column: span 4;
+        }
+
+        .vehicle-card {
+            grid-column: span 4;
+        }
+
+        .map-card {
+            grid-column: span 8;
+        }
+
+        .orders-card {
+            grid-column: span 4;
+        }
+
+        /* Shipment List */
+        .shipment-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .shipment-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ebe9f1;
+        }
+
+        .shipment-item:last-child {
+            border-bottom: none;
+        }
+
+        .shipment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .shipment-icon.delivered {
+            background: rgba(40, 199, 111, 0.12);
+            color: #28c76f;
+        }
+
+        .shipment-icon.transit {
+            background: rgba(0, 207, 232, 0.12);
+            color: #00cfe8;
+        }
+
+        .shipment-icon.pending {
+            background: rgba(255, 159, 67, 0.12);
+            color: #ff9f43;
+        }
+
+        .shipment-info {
+            flex: 1;
+        }
+
+        .shipment-info h6 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #5e5873;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .shipment-info p {
+            font-size: 0.75rem;
+            color: #b9b9c3;
+            margin: 0;
+        }
+
+        .shipment-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #5e5873;
+        }
+
+        /* Orders Table */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th {
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5e5873;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ebe9f1;
+        }
+
+        .orders-table td {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            color: #5e5873;
+            border-bottom: 1px solid #ebe9f1;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-badge.delivered {
+            background: rgba(40, 199, 111, 0.12);
+            color: #28c76f;
+        }
+
+        .status-badge.transit {
+            background: rgba(0, 207, 232, 0.12);
+            color: #00cfe8;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 159, 67, 0.12);
+            color: #ff9f43;
+        }
+
+        /* Responsive */
+        @@media (max-width: 1200px) {
+            .stats-card, .chart-card, .shipment-card, .delivery-card, 
+            .vehicle-card, .map-card, .orders-card {
+                grid-column: span 12;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .dashboard-grid {
+                gap: 1rem;
+            }
+            .logistics-dashboard {
+                padding: 1rem;
+            }
+        }
+    </style>
+}
+
+<div class="logistics-dashboard">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h4>Logistics Dashboard</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Dashboard">Home</a></li>
+                <li class="breadcrumb-item"><a href="#">Logistics</a></li>
+                <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Stats Cards -->
+        <div class="card stats-card">
+            <div class="stat-content">
+                <div class="stat-info">
+                    <h3 id="totalShipments">42</h3>
+                    <p>Tổng Lô Hàng</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12.5%</span>
+                    </div>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="fas fa-box"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="card stats-card">
+            <div class="stat-content">
+                <div class="stat-info">
+                    <h3 id="onRoute">28</h3>
+                    <p>Đang Vận Chuyển</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8.2%</span>
+                    </div>
+                </div>
+                <div class="stat-icon success">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="card stats-card">
+            <div class="stat-content">
+                <div class="stat-info">
+                    <h3 id="delivered">156</h3>
+                    <p>Đã Giao Hàng</p>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15.3%</span>
+                    </div>
+                </div>
+                <div class="stat-icon info">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="card stats-card">
+            <div class="stat-content">
+         

@@ -1,0 +1,230 @@
+@{
+    ViewData["Title"] = "Invoice List";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+}
+
+<div class="invoice-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h4>Invoice List</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Dashboard">Home</a></li>
+                <li class="breadcrumb-item"><a href="#">Invoice</a></li>
+                <li class="breadcrumb-item active">List</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Summary Stat Cards -->
+    <div class="invoice-stats-grid">
+        <!-- Clients -->
+        <div class="card summary-card">
+            <div class="summary-icon clients">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="summary-info">
+                <h3>24</h3>
+                <p>Clients</p>
+            </div>
+        </div>
+
+        <!-- Invoices -->
+        <div class="card summary-card">
+            <div class="summary-icon invoices">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <div class="summary-info">
+                <h3>165</h3>
+                <p>Invoices</p>
+            </div>
+        </div>
+
+        <!-- Paid -->
+        <div class="card summary-card">
+            <div class="summary-icon paid">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="summary-info">
+                <h3>$2.46k</h3>
+                <p>Paid</p>
+            </div>
+        </div>
+
+        <!-- Unpaid -->
+        <div class="card summary-card">
+            <div class="summary-icon unpaid">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="summary-info">
+                <h3>$876</h3>
+                <p>Unpaid</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Table Card -->
+    <div class="card invoice-table-card">
+        <!-- Table Header / Controls -->
+        <div class="table-controls">
+            <div class="table-controls-left">
+                <div class="entries-select">
+                    <span>Show</span>
+                    <select id="entriesPerPage">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span>entries</span>
+                </div>
+                <a href="/Invoice/Add" class="btn-create-invoice">
+                    <i class="fas fa-plus"></i>
+                    Create Invoice
+                </a>
+            </div>
+            <div class="table-controls-right">
+                <div class="search-invoice">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInvoice" placeholder="Search Invoice" />
+                </div>
+                <div class="status-filter">
+                    <select id="statusFilter">
+                        <option value="">Select Status</option>
+                        <option value="downloaded">Downloaded</option>
+                        <option value="draft">Draft</option>
+                        <option value="paid">Paid</option>
+                        <option value="partial">Partial Payment</option>
+                        <option value="past-due">Past Due</option>
+                        <option value="sent">Sent</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar Actions: Copy, Delete, Import, Export, Columns -->
+        <div class="toolbar-actions">
+            <button class="toolbar-btn copy" onclick="copySelected()" title="Copy selected invoices">
+                <i class="fas fa-copy"></i>
+                <span>Copy</span>
+            </button>
+            <button class="toolbar-btn delete" onclick="deleteSelected()" title="Delete selected invoices">
+                <i class="fas fa-trash-alt"></i>
+                <span>Delete</span>
+            </button>
+
+            <!-- Import with dropdown -->
+            <div class="toolbar-dropdown-wrapper">
+                <button class="toolbar-btn import" onclick="showImportMenu(this, event)" title="Import invoices">
+                    <i class="fas fa-file-import"></i>
+                    <span>Import</span>
+                    <i class="fas fa-caret-down" style="font-size: 0.625rem; margin-left: 0.25rem;"></i>
+                </button>
+                <div class="toolbar-dropdown" id="importMenu">
+                    <a href="#" onclick="importExcel(); return false;"><i class="fas fa-file-excel" style="color:#28c76f;"></i> Excel / CSV</a>
+                    <a href="#" onclick="importJSON(); return false;"><i class="fas fa-file-code" style="color:#ff9f43;"></i> JSON</a>
+                    <a href="#" onclick="importXML(); return false;"><i class="fas fa-file-alt" style="color:#00cfe8;"></i> XML</a>
+                </div>
+            </div>
+
+            <!-- Export with dropdown -->
+            <div class="toolbar-dropdown-wrapper">
+                <button class="toolbar-btn export" onclick="showExportMenu(this, event)" title="Export invoices">
+                    <i class="fas fa-file-export"></i>
+                    <span>Export</span>
+                    <i class="fas fa-caret-down" style="font-size: 0.625rem; margin-left: 0.25rem;"></i>
+                </button>
+                <div class="toolbar-dropdown" id="exportMenu">
+                    <a href="#" onclick="exportExcel(); return false;"><i class="fas fa-file-excel" style="color:#28c76f;"></i> Excel / CSV</a>
+                    <a href="#" onclick="exportJSON(); return false;"><i class="fas fa-file-code" style="color:#ff9f43;"></i> JSON</a>
+                    <a href="#" onclick="exportXML(); return false;"><i class="fas fa-file-alt" style="color:#00cfe8;"></i> XML</a>
+                </div>
+            </div>
+
+            <!-- Column Filter -->
+            <div class="toolbar-dropdown-wrapper">
+                <button class="toolbar-btn columns" onclick="showColumnMenu(this, event)" title="Toggle columns">
+                    <i class="fas fa-columns"></i>
+                    <span>Columns</span>
+                    <i class="fas fa-caret-down" style="font-size: 0.625rem; margin-left: 0.25rem;"></i>
+                </button>
+                <div class="toolbar-dropdown column-filter-dropdown" id="columnMenu">
+                    <label class="column-filter-item select-all">
+                        <input type="checkbox" id="colSelectAll" checked onchange="toggleAllColumns(this)" />
+                        <span>Select All</span>
+                    </label>
+                    <div class="column-filter-divider"></div>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="1" checked onchange="toggleColumn(1, this.checked)" />
+                        <span>#ID</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="2" checked onchange="toggleColumn(2, this.checked)" />
+                        <span>Status</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="3" checked onchange="toggleColumn(3, this.checked)" />
+                        <span>Client</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="4" checked onchange="toggleColumn(4, this.checked)" />
+                        <span>Total</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="5" checked onchange="toggleColumn(5, this.checked)" />
+                        <span>Issued Date</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="6" checked onchange="toggleColumn(6, this.checked)" />
+                        <span>Balance</span>
+                    </label>
+                    <label class="column-filter-item">
+                        <input type="checkbox" data-col="7" checked onchange="toggleColumn(7, this.checked)" />
+                        <span>Actions</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Table -->
+        <div class="invoice-table-wrapper">
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" class="custom-checkbox" id="selectAll" />
+                        </th>
+                        <th class="sortable" data-sort="id">#ID</th>
+                        <th style="width: 60px;"><i class="fas fa-trending-up" style="color: #b9b9c3;"></i></th>
+                        <th class="sortable" data-sort="client">Client</th>
+                        <th class="sortable" data-sort="total">Total</th>
+                        <th class="sortable" data-sort="issuedDate">Issued Date</th>
+                        <th>Balance</th>
+                        <th style="width: 120px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceTableBody">
+                    <!-- Dynamic content rendered by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table Footer / Pagination -->
+        <div class="table-footer">
+            <div class="table-info" id="tableInfo">
+                Showing 1 to 10 of 50 entries
+            </div>
+            <div class="pagination" id="pagination">
+                <!-- Dynamic pagination -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/invoice.js" asp-append-version="true"></script>
+}
