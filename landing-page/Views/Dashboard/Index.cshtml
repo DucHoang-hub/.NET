@@ -1,9 +1,70 @@
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Dashboard Analytics";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<!-- Nội dung trang Dashboard - tạm thời để trống -->
-<div class="empty-content">
-    <!-- Nội dung sẽ được thêm sau -->
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<!-- ===== Website Analytics Card ===== -->
+<div class="analytics-card">
+
+    <!-- Header -->
+    <div class="analytics-header">
+        <h2 class="analytics-title">Website Analytics</h2>
+        <button class="analytics-menu-btn" title="More options">
+            <i class="fas fa-ellipsis-v"></i>
+        </button>
+    </div>
+
+    <!-- KPI Metrics Row -->
+    <div class="kpi-row">
+        <!-- Users -->
+        <div class="kpi-item">
+            <div class="kpi-info">
+                <span class="kpi-label">
+                    <i class="fas fa-user kpi-icon-users"></i> Users
+                </span>
+                <span class="kpi-value">61K</span>
+            </div>
+            <div class="kpi-chart" id="kpiUsersChart"></div>
+        </div>
+
+        <!-- Sessions -->
+        <div class="kpi-item">
+            <div class="kpi-info">
+                <span class="kpi-label">
+                    <i class="fas fa-clock kpi-icon-sessions"></i> Sessions
+                </span>
+                <span class="kpi-value">92K</span>
+            </div>
+            <div class="kpi-chart" id="kpiSessionsChart"></div>
+        </div>
+
+        <!-- Bounce Rate -->
+        <div class="kpi-item">
+            <div class="kpi-info">
+                <span class="kpi-label">
+                    <i class="fas fa-arrow-trend-up kpi-icon-bounce"></i> Bounce Rate
+                </span>
+                <span class="kpi-value">72.6%</span>
+            </div>
+            <div class="kpi-chart" id="kpiBounceChart"></div>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="analytics-divider"></div>
+
+    <!-- Main Column Chart -->
+    <div class="main-chart-area">
+        <div id="websiteAnalyticsChart"></div>
+    </div>
+
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
