@@ -1,0 +1,452 @@
+@{
+    ViewData["Title"] = "Add Product";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/add-product.css" asp-append-version="true" />
+}
+
+<div class="add-product-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="breadcrumb-section">
+            <h4>eCommerce / Add Product</h4>
+            <p>Orders placed across your store</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary">Discard</button>
+            <button class="btn btn-info">Save draft</button>
+            <button class="btn btn-primary">Publish product</button>
+        </div>
+    </div>
+
+    <div class="product-layout">
+        <!-- Main Content -->
+        <div class="main-column">
+            <!-- Product Information -->
+            <div class="card">
+                <h5 class="card-title">Product information</h5>
+                
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" placeholder="Product title" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">SKU</label>
+                        <input type="text" class="form-control" placeholder="SKU" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Barcode</label>
+                        <input type="text" class="form-control" placeholder="0123-4567" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description (Optional)</label>
+                    <div class="rt-editor">
+                        <div class="rt-toolbar">
+                            <button type="button" class="rt-btn" onclick="formatText('bold')"><i class="fas fa-bold"></i></button>
+                            <button type="button" class="rt-btn" onclick="formatText('italic')"><i class="fas fa-italic"></i></button>
+                            <button type="button" class="rt-btn" onclick="formatText('underline')"><i class="fas fa-underline"></i></button>
+                            <button type="button" class="rt-btn" onclick="formatText('strikeThrough')"><i class="fas fa-strikethrough"></i></button>
+                            <button type="button" class="rt-btn" onclick="insertLink()"><i class="fas fa-link"></i></button>
+                        </div>
+                        <div class="rt-content">
+                            <div id="editorContent" contenteditable="true" style="width: 100%; height: 100%; min-height: 120px; background: #ecedee; border: none; color: #000000; padding: 0.8rem; outline: none; box-sizing: border-box; overflow-y: auto;" oninput="updateHiddenTextarea()"></div>
+                            <textarea id="hiddenDescription" name="Description" style="display:none;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media -->
+            <div class="card">
+                <h5 class="card-title">
+                    Media
+                </h5>
+                <div class="media-uploader" id="mediaUploader" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+                    <i class="fas fa-cloud-upload-alt fa-3x" style="color: #5a8dee;"></i>
+                    <h5>Drag and drop your image here</h5>
+                    <p>or</p>
+                    <button type="button" class="btn btn-secondary btn-sm">Browse image</button>
+                    <input type="file" id="fileInput" name="fileInput" style="display: none;" accept="image/*" onchange="previewImage(event)" />
+                </div>
+                <!-- Image Preview Section -->
+                <div id="imagePreviewContainer" style="display: none; margin-top: 15px; text-align: center;">
+                    <img id="imagePreview" src="#" alt="Image Preview" style="max-width: 100%; max-height: 300px; border-radius: 8px; border: 1px solid #404656;" />
+                    <div style="margin-top: 10px;">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeImage()"><i class="fas fa-trash"></i> Remove Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variants -->
+            <div class="card">
+                <h5 class="card-title">Variants</h5>
+                <div id="variantsContainer">
+                <div class="variant-row">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Options</label>
+                        <select class="form-control">
+                            <option>Size</option>
+                            <option>Color</option>
+                            <option>Material</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label">Enter Size</label>
+                        <input type="text" class="form-control" placeholder="e.g. XL, M" />
+                    </div>
+                </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addVariantOption()"><i class="fas fa-plus"></i> Add another option</button>
+            </div>
+
+            <!-- Inventory -->
+            <div class="card">
+                <h5 class="card-title">Inventory</h5>
+                <div class="inventory-container">
+                    <div class="inventory-tabs">
+                        <div class="inv-tab active" data-target="restock"><i class="fas fa-box"></i> Restock</div>
+                        <div class="inv-tab" data-target="shipping"><i class="fas fa-truck"></i> Shipping</div>
+                        <div class="inv-tab" data-target="global-delivery"><i class="fas fa-globe"></i> Global Delivery</div>
+                        <div class="inv-tab" data-target="attributes"><i class="fas fa-link"></i> Attributes</div>
+                        <div class="inv-tab" data-target="advanced"><i class="fas fa-lock"></i> Advanced</div>
+                    </div>
+                    <div class="inventory-content">
+                        <!-- Restock Tab Content -->
+                        <div id="tab-restock" class="inv-pane active">
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1rem; font-size:1rem; font-weight:700;">Options</h6>
+                            <div class="form-row" style="align-items:flex-end;">
+                                <div class="form-group" style="margin:0; flex:1;">
+                                    <label class="form-label">Add to location</label>
+                                    <input type="number" class="form-control" placeholder="Quantity" />
+                                </div>
+                                <button class="btn btn-primary" style="height: 42px; width: 120px;"><i class="fas fa-check"></i> Confirm</button>
+                            </div>
+                            <div class="inv-info">
+                                <div>Product in stock now: <strong>54</strong></div>
+                                <div>Product on transit: <strong>1400</strong></div>
+                                <div>Last time restocked: <strong>14th June, 2023</strong></div>
+                                <div>Total stock over lifetime: <strong>2453</strong></div>
+                            </div>
+                        </div>
+
+                        <!-- Shipping Tab Content -->
+                        <div id="tab-shipping" class="inv-pane" style="display: none;">
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Shipping Type</h6>
+                            <div class="shipping-option">
+                                <div class="radio-wrap mb-3">
+                                    <input type="radio" name="shippingType" id="shippingSeller">
+                                    <label for="shippingSeller">
+                                        <strong>Fulfilled by Seller</strong>
+                                        <div class="text-muted" style="font-size: 0.85rem; font-weight: normal; margin-top: 0.25rem;">You'll be responsible for product delivery.<br>Any damage or delay during shipping may cost you a Damage fee.</div>
+                                    </label>
+                                </div>
+                                <div class="radio-wrap mb-3" style="margin-top: 1.25rem;">
+                                    <input type="radio" name="shippingType" id="shippingCompany" checked>
+                                    <label for="shippingCompany">
+                                        <strong>Fulfilled by Company name <span class="badge" style="background: rgba(255, 159, 67, 0.1); color: #ff9f43; font-size: 0.65rem; padding: 0.2rem 0.4rem; vertical-align: middle; margin-left: 0.5rem; border-radius: 0.2rem; font-weight: 600;">RECOMMENDED</span></strong>
+                                        <div class="text-muted" style="font-size: 0.85rem; font-weight: normal; margin-top: 0.25rem;">Your product, Our responsibility.<br>For a measly fee, we will handle the delivery process for you.</div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div style="margin-top: 2rem; font-size: 0.85rem; color: #6c757d;">
+                                See our <a href="#" style="color: #5a8dee; text-decoration: none;">Delivery terms and conditions</a> for details
+                            </div>
+                        </div>
+
+                        <!-- Global Delivery Tab Content -->
+                        <div id="tab-global-delivery" class="inv-pane" style="display: none;">
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Global Delivery</h6>
+                            <div class="radio-wrap mb-3">
+                                <input type="radio" name="globalDelivery" id="deliveryWorldwide">
+                                <label for="deliveryWorldwide">
+                                    <strong>Worldwide delivery</strong>
+                                    <div class="text-muted" style="font-size: 0.85rem; font-weight: normal; margin-top: 0.25rem;">Only available with Shipping method: <a href="#" style="color: #5a8dee; text-decoration: none;">Fulfilled by Company name</a></div>
+                                </label>
+                            </div>
+                            <div class="radio-wrap mb-3" style="margin-top: 1.25rem;">
+                                <input type="radio" name="globalDelivery" id="deliverySelected" checked>
+                                <label for="deliverySelected">
+                                    <strong>Selected Countries</strong>
+                                    <div style="margin-top: 0.75rem;">
+                                        <input type="text" class="form-control" placeholder="Type Country name" style="max-width: 320px;">
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="radio-wrap mb-3" style="margin-top: 1.25rem;">
+                                <input type="radio" name="globalDelivery" id="deliveryLocal">
+                                <label for="deliveryLocal">
+                                    <strong>Local delivery</strong>
+                                    <div class="text-muted" style="font-size: 0.85rem; font-weight: normal; margin-top: 0.25rem;">Deliver to your country of residence : <a href="#" style="color: #5a8dee; text-decoration: none;">Change profile address</a></div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Attributes Tab Content -->
+                        <div id="tab-attributes" class="inv-pane" style="display: none;">
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Attributes</h6>
+                            
+                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 0;">
+                                <input type="checkbox" id="attrFragile">
+                                <label for="attrFragile"><strong>Fragile Product</strong></label>
+                            </div>
+                            
+                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
+                                <input type="checkbox" id="attrBiodegradable">
+                                <label for="attrBiodegradable"><strong>Biodegradable</strong></label>
+                            </div>
+                            
+                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
+                                <input type="checkbox" id="attrFrozen" checked>
+                                <label for="attrFrozen" style="width: 100%;">
+                                    <strong>Frozen Product</strong>
+                                    <div style="margin-top: 0.75rem;">
+                                        <input type="text" class="form-control" placeholder="Max. allowed Temperature" style="max-width: 320px;">
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
+                                <input type="checkbox" id="attrExpiry" checked>
+                                <label for="attrExpiry" style="width: 100%;">
+                                    <strong>Expiry Date of Product</strong>
+                                    <div style="margin-top: 0.75rem;">
+                                        <input type="date" class="form-control" value="2026-03-14" style="max-width: 320px;">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Tab Content -->
+                        <div id="tab-advanced" class="inv-pane" style="display: none;">
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Advanced</h6>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" style="font-weight: 700;">PRODUCT ID TYPE</label>
+                                    <select class="form-control">
+                                        <option>ISBN</option>
+                                        <option>UPC</option>
+                                        <option>EAN</option>
+                                        <option>JAN</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" style="font-weight: 700;">PRODUCT ID</label>
+                                    <input type="text" class="form-control" placeholder="ISBN Number">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="sidebar-column">
+            <!-- Pricing -->
+            <div class="card side-card">
+                <h5 class="card-title">Pricing</h5>
+                <div class="form-group">
+                    <label class="form-label">Base Price</label>
+                    <input type="text" class="form-control" placeholder="Price" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Discounted Price</label>
+                    <input type="text" class="form-control" placeholder="Discounted Price" />
+                </div>
+                <div class="checkbox-wrap">
+                    <input type="checkbox" id="taxCheck" checked />
+                    <label for="taxCheck">Charge tax on this product</label>
+                </div>
+                <hr style="border-color: #404656; margin:1rem 0;" />
+                <div class="toggle-switch">
+                    <span class="toggle-label">In stock</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Organize -->
+            <div class="card side-card">
+                <h5 class="card-title">Organize</h5>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-control">
+                        <option>Select Category</option>
+                        <option>Furniture</option>
+                        <option>Apparel</option>
+                        <option>Electronics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Collection</label>
+                    <select class="form-control">
+                        <option>Select Collection</option>
+                        <option>Winter</option>
+                        <option>Summer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-control">
+                        <option>Published</option>
+                        <option>Inactive</option>
+                        <option>Scheduled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tags</label>
+                    <div class="tags-input">
+                        <span class="tag">Normal <span class="tag-close">&times;</span></span>
+                        <span class="tag">Standard <span class="tag-close">&times;</span></span>
+                        <span class="tag">Premium <span class="tag-close">&times;</span></span>
+                        <input type="text" class="tag-input-field" placeholder="Add tag..." />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Simple JS for tags input handling (optional visual sugar)
+        document.querySelector('.tag-input-field').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                e.preventDefault();
+                const tagText = this.value.trim();
+                const tagSpan = document.createElement('span');
+                tagSpan.className = 'tag';
+                tagSpan.innerHTML = tagText + ' <span class="tag-close">&times;</span>';
+                this.parentElement.insertBefore(tagSpan, this);
+                this.value = '';
+                
+                // Add delete listener
+                tagSpan.querySelector('.tag-close').addEventListener('click', function() {
+                    tagSpan.remove();
+                });
+            }
+        });
+
+        document.querySelectorAll('.tag-close').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.remove();
+            });
+        });
+
+        // Tab Switching Logic for Inventory
+        const invTabs = document.querySelectorAll('.inv-tab');
+        const invPanes = document.querySelectorAll('.inv-pane');
+
+        invTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                invTabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+
+                // Hide all panes
+                invPanes.forEach(pane => {
+                    pane.style.display = 'none';
+                    pane.classList.remove('active');
+                });
+
+                // Show corresponding pane
+                const targetId = 'tab-' + this.getAttribute('data-target');
+                const targetPane = document.getElementById(targetId);
+                if (targetPane) {
+                    targetPane.style.display = 'block';
+                    targetPane.classList.add('active');
+                }
+            });
+        });
+
+        // WYSIWYG Editor Logic
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('editorContent').focus();
+            updateHiddenTextarea();
+        }
+
+        function insertLink() {
+            const url = prompt("Enter the link URL:");
+            if (url) {
+                document.execCommand("createLink", false, url);
+                updateHiddenTextarea();
+            }
+        }
+
+        function updateHiddenTextarea() {
+            document.getElementById('hiddenDescription').value = document.getElementById('editorContent').innerHTML;
+        }
+
+        // Image Uploader Logic
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                    document.getElementById('mediaUploader').style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('fileInput').value = "";
+            document.getElementById('imagePreview').src = "#";
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('mediaUploader').style.display = 'block';
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            const file = event.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                document.getElementById('fileInput').files = dataTransfer.files;
+                
+                // Trigger preview
+                const fakeEvent = { target: { files: document.getElementById('fileInput').files } };
+                previewImage(fakeEvent);
+            }
+        }
+
+        // Add Variant Option Logic
+        function addVariantOption() {
+            const container = document.getElementById('variantsContainer');
+            const newRow = document.createElement('div');
+            newRow.className = 'variant-row';
+            newRow.style.gridTemplateColumns = '1fr 2fr auto';
+            newRow.innerHTML = `
+                <div class="form-group" style="margin:0;">
+                    <label class="form-label">Options</label>
+                    <select class="form-control">
+                        <option>Size</option>
+                        <option>Color</option>
+                        <option>Material</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label class="form-label">Enter Size</label>
+                    <input type="text" class="form-control" placeholder="e.g. XL, M" />
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                  <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()" style="height: 38px;"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(newRow);
+        }
+    </script>
+}

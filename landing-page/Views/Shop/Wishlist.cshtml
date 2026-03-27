@@ -1,0 +1,549 @@
+@model List<FrestLandingPage.Models.Product>
+@{
+    ViewData["Title"] = "My Wishlist";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/custom-shop.css" asp-append-version="true" />
+    <style>
+        .navbar, .footer, .back-to-top { display: none !important; }
+
+        .shop-custom-header {
+            background: #fff;
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .wishlist-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 50px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #555;
+            background-color: #ffffff;
+        }
+
+        .wishlist-main {
+            flex: 1;
+        }
+
+        .wishlist-sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            padding-top: 20px;
+        }
+
+        .wishlist-title {
+            font-size: 2.8rem;
+            color: #333;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .wishlist-meta {
+            display: flex;
+            align-items: center;
+            justify-content: left;
+            gap: 15px;
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 30px;
+            padding-bottom: 0;
+        }
+
+
+
+        /* Wishlist Table */
+        .wishlist-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .wishlist-table th {
+            padding: 15px 10px;
+            color: #666;
+            font-weight: 600;
+            background-color: #fbfbfb;
+            border-bottom: 1px solid #f0f0f0;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .wishlist-table td {
+            padding: 20px 10px;
+            border-bottom: 1px solid #f2f2f2;
+            vertical-align: top;
+        }
+
+        .col-remove {
+            width: 30px;
+            text-align: center;
+            vertical-align: middle !important;
+        }
+
+        .remove-icon {
+            color: #8b6b8b;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .col-image {
+            width: 130px;
+            vertical-align: middle !important;
+        }
+
+        .col-product {
+            width: auto;
+        }
+
+        .product-name {
+            color: #8b6b8b;
+            text-decoration: none;
+            width: 180px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .product-name:hover {
+            text-decoration: underline;
+            color: #6c536d;
+        }
+
+        .rating-stars {
+            color: #8b6b8b;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .quantity-control{
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quantity-control button{
+            width: 25px;
+            height: 25px;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+            cursor: pointer;
+        }
+
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button{
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number]{
+            -moz-appearance: textfield;
+        }
+
+
+        .stock-status {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stock-in {
+            color: #2b8a53; /* Green */
+        }
+
+        .stock-out {
+            color: #c95042; /* Red */
+        }
+
+        .col-price {
+            width: 120px;
+            font-size: 1.05rem;
+            color: #555;
+        }
+
+        .col-action {
+            width: 250px;
+        }
+
+        .added-date {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .action-btn {
+            background-color: #2b8b8b; /* Teal */
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            background-color: #227373;
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Sidebar Widgets */
+        .widget {
+            margin-bottom: 40px;
+        }
+
+        .widget-title {
+            font-size: 1.4rem;
+            color: #777;
+            font-weight: 500;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .widget-content {
+            flex: 1;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+
+
+        .recent-product {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .recent-product-info {
+            flex: 1;
+        }
+
+        .recent-product-info a {
+            color: #8b6b8b;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .recent-product-info a:hover {
+            text-decoration: underline;
+        }
+
+        .recent-product-price {
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .recent-product-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            background-color: #f5f5f5;
+            padding: 3px;
+            border: 1px solid #eee;
+        }
+
+    </style>
+}
+
+<div class="shop-custom-header">
+    <a href="/" class="nav-logo" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+        <div class="logo-icon">
+            <svg width="30" height="24" viewBox="0 0 30 24" fill="none" class="sidebar-logo-icon">
+                <path d="M15 0L30 12L25 16L15 8L5 16L0 12L15 0Z" fill="#ff9f43"/>
+                <path d="M15 10L25 18L20 22L15 18L10 22L5 18L15 10Z" fill="#7367f0"/>
+            </svg>
+        </div>
+        <span class="logo-text" style="font-weight:700; font-size:1.5rem; color:#333;">Frest</span>
+    </a>
+    <div>
+        <a href="/Dashboard" style="padding: 8px 16px; background-color: #8e1537; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;"><i class="fas fa-home"></i> Trở về</a>
+        <a href="/Shop/Index" style="padding: 8px 16px; background-color: #fff; color: #8e1537; border: 1px solid #8e1537; text-decoration: none; border-radius: 4px; font-weight: bold; margin-left: 10px;"><i class="fas fa-shopping-bag"></i> Shop</a>
+    </div>
+</div>
+
+<div class="wishlist-page">
+    <div class="wishlist-main">
+        <h1 class="wishlist-title">My Wishlist</h1>
+        
+
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <table class="wishlist-table">
+                <thead>
+                    <tr>
+                        <th class="col-remove"></th>
+                        <th class="col-image"></th>
+                        <th class="col-product">Product Name</th>
+                        <th class="col-price">Unit Price</th>
+                        <th class="col-quantity">Quantity</th> <th class="col-action">Stock Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var inStock = p.Stock > 0;
+                        <tr id="wishlist-row-@p.Id">
+                            <td class="col-remove">
+                                <i class="fas fa-times-circle remove-icon" onclick="removeFromWishlist(@p.Id)"></i>
+                            </td>
+                            <td class="col-image">
+                                <img src="@p.Image" alt="@p.Name" class="product-thumb" onerror="this.src='/images/products/img1.png'" />
+                            </td>
+                            <td class="col-product">
+                                <a href="#" class="product-name">@p.Name</a>
+                                <div class="rating-stars">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Round(p.Rating))
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-star" style="color:#e6e6e6;"></i>
+                                        }
+                                    }
+                                </div>
+                                <div class="quantity-control">
+                                    <button type="button" onclick="updateQty(@p.Id, -1)">-</button>
+                                    <input type="number" id="qty-@p.Id" value="1" min="1" readonly
+                                           style="width: 35px; height: 25px; text-align: center; border: 1px solid #ddd; cursor: default;"/>
+                                    <button type="button" onclick="updateQty(@p.Id, 1)">+</button>
+                                </div>
+                                <div class="stock-status @(inStock ? "stock-in" : "stock-out")">
+                                    @if (inStock)
+                                    {
+                                        <i class="fas fa-smile"></i> <span>@(p.Stock) in stock</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-frown"></i> <span>Out of stock</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="col-price">
+                                $@p.Price.ToString("0.00")
+                            </td>
+                            <td class="col-action">
+                                <span class="added-date">Added: @p.CreatedDate.ToString("MMMM d, yyyy")</span>
+                                @if (inStock)
+                                {
+                                    <button class="action-btn" onclick="addToCart(this, @p.Id, '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(p.Name))', '@p.Image', @Math.Round(p.Price, 2))">Add to cart</button>
+                                }
+                                else
+                                {
+                                    <button class="action-btn">Read more</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div style="padding: 40px 0; color: #666; font-size: 1.1rem;">
+                <p>Your wishlist is currently empty.</p>
+                <a href="/Shop/Index" style="color: #8b6b8b; text-decoration: none; margin-top: 15px; display: inline-block;">&larr; Return to Shop</a>
+            </div>
+        }
+    </div>
+
+    <div class="wishlist-sidebar">
+        <div class="widget">
+            <h3 class="widget-title">Cart</h3>
+            <div class="widget-content" id="cart-widget-content">
+                <div id="cart-empty-msg">No products in the cart.</div>
+                <div id="cart-items-list" style="max-height: 400px; overflow-y: auto; margin-bottom: 15px;"></div>
+                <a href="/Shop/CheckOut" id="cart-checkout-btn"
+                   style="padding: 10px 16px; 
+                   background-color: #8e1537;
+                    color: white; 
+                    text-decoration: none; 
+                    border-radius: 4px; 
+                    font-weight: bold; 
+                    border: 1px solid #8e1537;
+                    text-align: center;
+                    display: none;">
+                    Check out</a>
+            </div>
+        </div>
+
+
+
+        <div class="widget">
+            <h3 class="widget-title">Recently Viewed Products</h3>
+            <div class="widget-content">
+                <div class="recent-product" style="margin-bottom: 15px;">
+                    <div class="recent-product-info">
+                        <a href="#">Nordic Velvet Sofa</a>
+                        <div class="recent-product-price">$1299.99</div>
+                    </div>
+                    <img src="/images/products/img1.png" class="recent-product-img" alt="Recent product" onerror="this.src='/images/products/img1.png'" />
+                </div>
+                <div class="recent-product" style="margin-bottom: 15px;">
+                    <div class="recent-product-info">
+                        <a href="#">Marble Dining Table</a>
+                        <div class="recent-product-price">$1849.50</div>
+                    </div>
+                    <img src="/images/products/img2.png" class="recent-product-img" alt="Recent product" onerror="this.src='/images/products/img2.png'" />
+                </div>
+                <div class="recent-product" style="margin-bottom: 15px;">
+                    <div class="recent-product-info">
+                        <a href="#">Glass Coffee Table</a>
+                        <div class="recent-product-price">$449.00</div>
+                    </div>
+                    <img src="/images/products/img5.png" class="recent-product-img" alt="Recent product" onerror="this.src='/images/products/img5.png'" />
+                </div>
+                <div class="recent-product">
+                    <div class="recent-product-info">
+                        <a href="#">Modular Bookshelf</a>
+                        <div class="recent-product-price">$329.99</div>
+                    </div>
+                    <img src="/images/products/img6.png" class="recent-product-img" alt="Recent product" onerror="this.src='/images/products/img6.png'" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateQty(id, change){
+            var input = document.getElementById('qty-' + id);
+
+            if(input){
+                var currentVal = parseInt(input.value) || 1;
+                var newVal = currentVal + change;
+
+                if(newVal < 1){
+                    newVal = 1;
+                }
+
+                input.value = newVal;
+            }
+        }
+        function addToCart(btn, productId, name, image, price){
+            var quantityInput =  document.getElementById('qty-' + productId);
+            var quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+
+            // Hide empty message
+            var emptyMsg = document.getElementById('cart-empty-msg');
+            if(emptyMsg) emptyMsg.style.display = 'none';
+
+            // Show Checkout Button
+            var checkoutBtn = document.getElementById('cart-checkout-btn');
+            if(checkoutBtn) checkoutBtn.style.display = 'block';
+
+            var cartContainer = document.getElementById('cart-items-list');
+
+            var existingItemQty = document.getElementById('cart-qty-' + productId);
+            if(existingItemQty) {
+                var currentQty = parseInt(existingItemQty.getAttribute('data-qty'));
+                var newQty = currentQty + quantity;
+                existingItemQty.setAttribute('data-qty', newQty);
+                existingItemQty.innerText = 'Qty: ' + newQty;
+            } else {
+                var itemHtml = `
+                    <div id="cart-item-wrapper-${productId}" style="position: relative; display: flex; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                        <i class="fas fa-times-circle remove-icon" onclick="restoreToWishlist(${productId})" title="Move back to wishlist" style="position: absolute; top: 0; right: 0; font-size: 1.2rem;"></i>
+                        <img src="${image}" style="width: 50px; height: 50px; object-fit: cover; border: 1px solid #ddd;" onerror="this.src='/images/products/img1.png'" />
+                        <div style="flex: 1; padding-right: 20px;">
+                            <span style="display: block; font-weight: 600; color: #8b6b8b; font-size: 0.9rem; line-height: 1.2; margin-bottom: 4px;">${name}</span>
+                            <span style="color: #555; font-size: 0.85rem;">$${parseFloat(price).toFixed(2)}</span>
+                            <div id="cart-qty-${productId}" data-qty="${quantity}" style="color: #777; font-size: 0.85rem; margin-top: 2px;">Qty: ${quantity}</div>
+                        </div>
+                    </div>
+                `;
+                cartContainer.insertAdjacentHTML('beforeend', itemHtml);
+            }
+
+            // Move implies hiding the product from the current wishlist visually
+            var tr = document.getElementById('wishlist-row-' + productId);
+            if(tr) {
+                tr.style.display = 'none';
+            }
+
+            // Also call API to persist logic, and remove from wishlist
+            fetch('/Shop/AddToCartAPI?id=' + productId + '&quantity=' + quantity, {
+                method: 'POST'
+            }).catch(e => console.error(e));
+
+            // Optionally call remove from wishlist
+            fetch('/Shop/RemoveFromWishlistAPI?id=' + productId, {
+                method: 'POST'
+            }).catch(e => console.error(e));
+        }
+
+        function restoreToWishlist(productId) {
+            // Remove the cart item from DOM
+            var cartItem = document.getElementById('cart-item-wrapper-' + productId);
+            if(cartItem) {
+                cartItem.remove();
+            }
+
+            // Show the wishlist row again
+            var tr = document.getElementById('wishlist-row-' + productId);
+            if(tr) {
+                tr.style.display = '';
+            }
+
+            // Check if cart is empty
+            var cartContainer = document.getElementById('cart-items-list');
+            if(cartContainer && cartContainer.children.length === 0) {
+                var emptyMsg = document.getElementById('cart-empty-msg');
+                if(emptyMsg) emptyMsg.style.display = 'block';
+
+                var checkoutBtn = document.getElementById('cart-checkout-btn');
+                if(checkoutBtn) checkoutBtn.style.display = 'none';
+            }
+
+            // Ideally also call API to add back to wishlist and remove from cart
+            fetch('/Shop/AddToWishlistAPI?id=' + productId, {
+                method: 'POST'
+            }).catch(e => console.error(e));
+        }
+
+        function removeFromWishlist(id) {
+            if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi Wishlist?')) return;
+            fetch('/Shop/RemoveFromWishlistAPI?id=' + id, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Reload trang để cập nhật danh sách
+                    window.location.reload();
+                } else {
+                    alert('Không thể xóa sản phẩm. Vui lòng thử lại.');
+                }
+            })
+            .catch(error => {
+                console.error('Error removing from wishlist:', error);
+                alert('Có lỗi xảy ra. Vui lòng thử lại.');
+            });
+        }
+
+        document.getElementById('cart-checkout-btn').addEventListener('click', function(){
+            window.location.href='/Shop/CheckOut';
+        });
+    </script>
+}

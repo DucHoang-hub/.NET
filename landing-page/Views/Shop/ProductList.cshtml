@@ -1,0 +1,325 @@
+@model List<FrestLandingPage.Models.Product>
+@{
+    ViewData["Title"] = "Product List";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
+}
+
+<!-- Breadcrumb -->
+<div class="shop-breadcrumb">
+    <span class="breadcrumb-parent">eCommerce</span>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-parent">Products</span>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">Product List</span>
+</div>
+
+
+<!-- Filter Section -->
+<div class="filter-card">
+    <h3 class="filter-title">Filter</h3>
+    <div class="filter-row">
+        <div class="filter-group">
+            <select id="filterStatus" class="filter-select">
+                <option value="">Status</option>
+                <option value="Publish">Publish</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Scheduled">Scheduled</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select id="filterCategory" class="filter-select">
+                <option value="">Category</option>
+                <option value="Sofa">Sofa</option>
+                <option value="Table">Table</option>
+                <option value="Bed">Bed</option>
+                <option value="Chair">Chair</option>
+                <option value="Shelf">Shelf</option>
+                <option value="Cabinet">Cabinet</option>
+                <option value="Desk">Desk</option>
+                <option value="Lighting">Lighting</option>
+                <option value="Decor">Decor</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select id="filterStock" class="filter-select">
+                <option value="">Stock</option>
+                <option value="instock">In Stock</option>
+                <option value="low">Low Stock (< 20)</option>
+                <option value="outofstock">Out of Stock</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Table Section -->
+<div class="table-card">
+    <!-- Table Toolbar -->
+    <div class="table-toolbar">
+        <div class="toolbar-left">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search Product" id="searchInput" />
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <!-- Column Toggle -->
+            <div class="dropdown" id="columnToggleDropdown">
+                <button class="btn-toolbar" title="Toggle Columns (Alt+H)">
+                    <i class="fas fa-columns"></i>
+                </button>
+                <div class="dropdown-menu column-dropdown" id="columnMenu">
+                    <div class="dropdown-header">Show/Hide Columns</div>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="code" checked /> Code</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="product" checked /> Product</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="category" checked /> Category</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="stock" checked /> Stock</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="sku" checked /> SKU</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="price" checked /> Price</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="qty" checked /> QTY</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="status" checked /> Status</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="material" /> Material</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="dimensions" /> Dimensions</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="color" /> Color</label>
+                    <label class="column-toggle-item"><input type="checkbox" data-column="rating" /> Rating</label>
+                </div>
+            </div>
+
+            <!-- Items Per Page -->
+            <select id="itemsPerPage" class="items-per-page">
+                <option value="10">10</option>
+                <option value="15" selected>15</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+
+            <!-- Export Dropdown -->
+            <div class="dropdown" id="exportDropdown">
+                <button class="btn-export" title="Export Data">
+                    <i class="fas fa-download"></i> Export
+                    <i class="fas fa-chevron-down" style="font-size: 0.6rem; margin-left: 4px;"></i>
+                </button>
+                <div class="dropdown-menu export-dropdown">
+                    <button class="dropdown-item" data-export="excel"><i class="fas fa-file-excel"></i> Excel (.xlsx)</button>
+                    <button class="dropdown-item" data-export="csv"><i class="fas fa-file-csv"></i> CSV (.csv)</button>
+                    <button class="dropdown-item" data-export="json"><i class="fas fa-file-code"></i> JSON (.json)</button>
+                    <button class="dropdown-item" data-export="xml"><i class="fas fa-file-alt"></i> XML (.xml)</button>
+                    <button class="dropdown-item" data-export="pdf"><i class="fas fa-file-pdf"></i> PDF (.pdf)</button>
+                </div>
+            </div>
+
+            <!-- Copy Buttons -->
+            <button class="btn-copy" id="btnCopySelected" title="Copy Selected (Alt+C)" disabled>
+                <i class="fas fa-copy"></i> Copy
+            </button>
+
+            <!-- Add Product -->
+            <button class="btn-add" id="btnAddProduct" title="Add Product (Alt+N)">
+                <i class="fas fa-plus"></i> Add Product
+            </button>
+        </div>
+    </div>
+
+    <!-- Bulk Actions Bar -->
+    <div class="bulk-actions" id="bulkActions" style="display: none;">
+        <span id="selectedCount">0</span> items selected
+        <button class="btn-bulk" id="btnBulkCopy"><i class="fas fa-copy"></i> Copy Selected</button>
+        <button class="btn-bulk btn-bulk-delete" id="btnBulkDelete"><i class="fas fa-trash"></i> Delete Selected</button>
+        <button class="btn-bulk" id="btnDeselectAll"><i class="fas fa-times"></i> Deselect All</button>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-responsive">
+        <table class="shop-table" id="productTable">
+            <thead>
+                <tr>
+                    <th class="th-check">
+                        <label class="custom-check">
+                            <input type="checkbox" id="checkAll" />
+                            <span class="checkmark"></span>
+                        </label>
+                    </th>
+                    <th class="sortable col-code" data-sort="code" data-column="code">
+                        CODE <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="sortable col-product" data-sort="name" data-column="product">
+                        PRODUCT <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="sortable col-category" data-sort="category" data-column="category">
+                        CATEGORY <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="col-stock" data-column="stock">STOCK</th>
+                    <th class="sortable col-sku" data-sort="sku" data-column="sku">
+                        SKU <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="sortable col-price" data-sort="price" data-column="price">
+                        PRICE <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="sortable col-qty" data-sort="qty" data-column="qty">
+                        QTY <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="sortable col-status" data-sort="status" data-column="status">
+                        STATUS <i class="fas fa-sort sort-icon"></i>
+                    </th>
+                    <th class="col-material" data-column="material" style="display:none;">MATERIAL</th>
+                    <th class="col-dimensions" data-column="dimensions" style="display:none;">DIMENSIONS</th>
+                    <th class="col-color" data-column="color" style="display:none;">COLOR</th>
+                    <th class="col-rating" data-column="rating" style="display:none;">RATING</th>
+                    <th class="th-actions">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody">
+                <!-- Rendered by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="table-footer">
+        <div class="showing-info" id="showingInfo">Displaying 1 to 15 of 30 entries</div>
+        <div class="pagination" id="pagination">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-container modal-detail">
+        <div class="modal-header">
+            <h3><i class="fas fa-eye"></i> Product Details</h3>
+            <button class="modal-close" id="closeDetailModal">&times;</button>
+        </div>
+        <div class="modal-body" id="detailModalBody">
+            <!-- Detail content rendered by JS -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" id="closeDetailBtn">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-container modal-edit">
+        <div class="modal-header">
+            <h3 id="editModalTitle"><i class="fas fa-edit"></i> Edit Product</h3>
+            <button class="modal-close" id="closeEditModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="editForm">
+                <input type="hidden" id="editId" />
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editCode">Product Code</label>
+                        <input type="text" id="editCode" class="form-input" placeholder="e.g. FRN-001" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editName">Product Name</label>
+                        <input type="text" id="editName" class="form-input" placeholder="Product name" />
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="editDescription">Description</label>
+                        <textarea id="editDescription" class="form-input form-textarea" placeholder="Product description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategory">Category</label>
+                        <select id="editCategory" class="form-input">
+                            <option value="Sofa">Sofa</option>
+                            <option value="Table">Table</option>
+                            <option value="Bed">Bed</option>
+                            <option value="Chair">Chair</option>
+                            <option value="Shelf">Shelf</option>
+                            <option value="Cabinet">Cabinet</option>
+                            <option value="Desk">Desk</option>
+                            <option value="Lighting">Lighting</option>
+                            <option value="Decor">Decor</option>dsdzxczx
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPrice">Price ($)</label>
+                        <input type="number" id="editPrice" class="form-input" step="0.01" placeholder="0.00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editStock">Stock</label>
+                        <input type="number" id="editStock" class="form-input" placeholder="0" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editSKU">SKU</label>
+                        <input type="number" id="editSKU" class="form-input" placeholder="0" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editQty">Quantity</label>
+                        <input type="number" id="editQty" class="form-input" placeholder="0" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editStatus">Status</label>
+                        <select id="editStatus" class="form-input">
+                            <option value="Publish">Publish</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Scheduled">Scheduled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editMaterial">Material</label>
+                        <input type="text" id="editMaterial" class="form-input" placeholder="Material" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editDimensions">Dimensions</label>
+                        <input type="text" id="editDimensions" class="form-input" placeholder="W x D x H cm" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editColor">Color</label>
+                        <input type="text" id="editColor" class="form-input" placeholder="Color" />
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" id="cancelEditBtn">Cancel</button>
+            <button class="btn-modal btn-primary" id="saveEditBtn" title="Save (Alt+S)"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Keyboard Shortcuts Help Modal -->
+<div class="modal-overlay" id="shortcutsModal">
+    <div class="modal-container modal-shortcuts">
+        <div class="modal-header">
+            <h3><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h3>
+            <button class="modal-close" id="closeShortcutsModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="shortcuts-grid">
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>N</kbd> <span>Add New Product</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>S</kbd> <span>Save Changes</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>H</kbd> <span>Toggle Columns</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>F</kbd> <span>Focus Search</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>E</kbd> <span>Export Data</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>C</kbd> <span>Copy Selected</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>A</kbd> <span>Select All</span></div>
+                <div class="shortcut-item"><kbd>Alt</kbd> + <kbd>D</kbd> <span>Deselect All</span></div>
+                <div class="shortcut-item"><kbd>Esc</kbd> <span>Close Modal / Deselect</span></div>
+                <div class="shortcut-item"><kbd>?</kbd> <span>Show This Help</span></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" id="closeShortcutsBtn">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden data from server -->
+<script>
+    var serverProducts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+</script>
+
+@section Scripts {
+    <script src="~/js/shop.js" asp-append-version="true"></script>
+}
