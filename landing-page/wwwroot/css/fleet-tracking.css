@@ -1,0 +1,694 @@
+/* ============================================================
+   FLEET LIVE TRACKING — STYLES
+   File: wwwroot/css/fleet-tracking.css
+   ============================================================ */
+
+/* ─── LEAFLET POPUP OVERRIDE ──────────────────────────────── */
+.fleet-leaflet-popup .leaflet-popup-content-wrapper {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(34, 41, 47, 0.18);
+    padding: 0;
+    overflow: hidden;
+    min-width: 240px;
+}
+
+.fleet-leaflet-popup .leaflet-popup-content {
+    margin: 0;
+    width: 100% !important;
+}
+
+.fleet-leaflet-popup .leaflet-popup-tip-container {
+    margin-top: -1px;
+}
+
+/* ─── POPUP CONTENT ───────────────────────────────────────── */
+.fleet-popup {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+.fleet-popup-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px 10px;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0efff 100%);
+    border-bottom: 1px solid #ebe9f1;
+}
+
+.fleet-popup-header strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #5e5873;
+    letter-spacing: 0.3px;
+}
+
+.fleet-popup-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 16px;
+    color: #6e6b7b;
+}
+
+.fleet-popup-row span {
+    font-weight: 500;
+    color: #b9b9c3;
+    font-size: 12px;
+}
+
+.fleet-popup-row b {
+    font-weight: 600;
+    color: #5e5873;
+    font-size: 12px;
+    text-align: right;
+    max-width: 150px;
+}
+
+.fleet-popup-divider {
+    height: 1px;
+    background: #ebe9f1;
+    margin: 8px 0 4px;
+}
+
+.fleet-popup-stats {
+    display: flex;
+    gap: 0;
+    padding: 8px 16px 12px;
+}
+
+.fleet-popup-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    background: #f8f8f8;
+    border-radius: 8px;
+    margin: 0 3px;
+    text-align: center;
+}
+
+.fleet-popup-stat i {
+    font-size: 16px;
+    color: #7367f0;
+    margin-bottom: 2px;
+}
+
+.fleet-popup-stat span {
+    font-size: 14px;
+    font-weight: 700;
+    color: #5e5873;
+}
+
+.fleet-popup-stat small {
+    font-size: 10px;
+    color: #b9b9c3;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.fleet-popup-track-btn {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 0 16px 14px;
+    padding: 9px 0;
+    background: linear-gradient(135deg, #7367f0, #9e95f5);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.fleet-popup-track-btn:hover {
+    background: linear-gradient(135deg, #5e50ee, #8a7ff2);
+    box-shadow: 0 6px 20px rgba(115, 103, 240, 0.45);
+    transform: translateY(-1px);
+}
+
+/* ─── CUSTOM MAP ICONS ─────────────────────────────────────── */
+.custom-map-icon {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Store / Warehouse marker */
+.store-marker-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+}
+
+.store-marker {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #ff9f43, #ffc085);
+    border-radius: 50% 50% 50% 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(255, 159, 67, 0.5);
+    position: relative;
+    z-index: 2;
+}
+
+.store-marker-label {
+    background: #ff9f43;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: -2px;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 6px rgba(255,159,67,0.4);
+}
+
+/* Destination marker */
+.dest-marker-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+}
+
+.dest-marker {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #ea5455, #f08080);
+    border-radius: 50% 50% 50% 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(234, 84, 85, 0.5);
+    position: relative;
+    z-index: 2;
+}
+
+.dest-marker-label {
+    background: #ea5455;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: -2px;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+/* Truck marker */
+.truck-marker-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.truck-marker {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--truck-color, #7367f0), color-mix(in srgb, var(--truck-color, #7367f0) 60%, white));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+    transition: transform 0.2s;
+}
+
+.truck-marker-wrap:hover .truck-marker {
+    transform: scale(1.1);
+}
+
+/* Pulse ring */
+.truck-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--truck-color, #7367f0);
+    opacity: 0.35;
+    animation: truckPulse 2.5s ease-out infinite;
+    z-index: 1;
+}
+
+.pulse-active .truck-pulse {
+    animation: truckPulse 1.5s ease-out infinite;
+    opacity: 0.5;
+}
+
+.pulse-active .truck-marker {
+    box-shadow: 0 0 0 3px rgba(115,103,240,0.4), 0 4px 16px rgba(0,0,0,0.2);
+}
+
+@keyframes truckPulse {
+    0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0.5; }
+    70%  { transform: translate(-50%, -50%) scale(2.2); opacity: 0;   }
+    100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0;   }
+}
+
+/* ─── ROUTE ANIMATION ─────────────────────────────────────── */
+.route-animate {
+    stroke-dasharray: 10 8;
+    animation: routeDash 1s linear infinite;
+}
+
+@keyframes routeDash {
+    to { stroke-dashoffset: -18; }
+}
+
+/* ─── LIVE TRACKING INFO PANEL ─────────────────────────────── */
+#trackingInfoPanel {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    width: 280px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(34, 41, 47, 0.18), 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(20px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+#trackingInfoPanel.visible {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+}
+
+.info-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #f8f7ff, #f0efff);
+    border-bottom: 1px solid #ebe9f1;
+}
+
+.info-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #5e5873;
+}
+
+.info-panel-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #b9b9c3;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 13px;
+}
+
+.info-panel-close:hover {
+    background: #f0efff;
+    color: #7367f0;
+}
+
+.info-panel-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #f8f8f8;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.info-stat:hover {
+    background: #f0efff;
+}
+
+.info-stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.info-stat-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #5e5873;
+    line-height: 1.2;
+}
+
+.info-stat-label {
+    font-size: 11px;
+    color: #b9b9c3;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+}
+
+.info-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f8f8f8;
+    border-top: 1px solid #ebe9f1;
+    font-size: 11px;
+    color: #b9b9c3;
+}
+
+.live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ea5455;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background: #ea5455;
+    border-radius: 50%;
+    animation: liveBlink 1s ease-in-out infinite;
+}
+
+@keyframes liveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.3; transform: scale(0.8); }
+}
+
+/* blinking broadcast icon */
+.blink-dot {
+    animation: liveBlink 1s ease-in-out infinite;
+}
+
+/* ─── MAP CONTAINER WRAPPER ─────────────────────────────────── */
+.map-section-wrapper {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(34, 41, 47, 0.1);
+    overflow: hidden;
+    margin-top: 1.5rem;
+}
+
+.map-section-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #ebe9f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.map-section-header h5 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #5e5873;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-section-header h5 i {
+    color: #7367f0;
+}
+
+.map-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.map-control-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.map-control-btn.outline {
+    background: transparent;
+    border: 1px solid #d8d6de;
+    color: #5e5873;
+}
+
+.map-control-btn.outline:hover {
+    background: #f0efff;
+    border-color: #7367f0;
+    color: #7367f0;
+}
+
+.map-control-btn.primary {
+    background: linear-gradient(135deg, #7367f0, #9e95f5);
+    color: #fff;
+    border: none;
+}
+
+.map-control-btn.primary:hover {
+    box-shadow: 0 6px 20px rgba(115,103,240,0.4);
+    transform: translateY(-1px);
+}
+
+.map-control-btn.danger {
+    background: linear-gradient(135deg, #ea5455, #f08080);
+    color: #fff;
+    border: none;
+    display: none;
+}
+
+.map-control-btn.danger.active {
+    display: inline-flex;
+}
+
+.map-control-btn.danger:hover {
+    box-shadow: 0 6px 20px rgba(234,84,85,0.4);
+}
+
+/* Legend */
+.map-legend {
+    display: flex;
+    gap: 16px;
+    padding: 10px 16px;
+    background: #f8f8f8;
+    border-top: 1px solid #ebe9f1;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #6e6b7b;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Map canvas itself */
+#fleetMap {
+    height: 520px;
+    width: 100%;
+    position: relative;
+}
+
+/* ─── TABLE: selected row highlight ───────────────────────── */
+.fleet-table tbody tr.selected {
+    background: rgba(115, 103, 240, 0.08) !important;
+    border-left: 3px solid #7367f0;
+}
+
+/* ─── TRACK LIVE button in action column ───────────────────── */
+.btn-track-live {
+    padding: 5px 10px;
+    background: linear-gradient(135deg, #7367f0, #9e95f5);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+}
+
+.btn-track-live:hover {
+    box-shadow: 0 4px 12px rgba(115,103,240,0.45);
+    transform: translateY(-1px);
+}
+
+.btn-track-live.active {
+    background: linear-gradient(135deg, #28c76f, #48da89);
+    animation: trackingPulse 2s ease-in-out infinite;
+}
+
+@keyframes trackingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(40,199,111,0.4); }
+    50%       { box-shadow: 0 0 0 6px rgba(40,199,111,0); }
+}
+
+/* ─── CHỦ QUYỀN BIỂN ĐẢO VIỆT NAM ─────────────────────────── */
+.vn-sovereignty-icon {
+    background: transparent !important;
+    border: none !important;
+}
+
+.vn-island-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    filter: drop-shadow(0 3px 8px rgba(218, 37, 29, 0.45));
+    animation: vnIslandPulse 3s ease-in-out infinite;
+}
+
+.vn-island-flag {
+    font-size: 26px;
+    line-height: 1;
+}
+
+.vn-island-name {
+    background: linear-gradient(135deg, #da251d, #b71c1c);
+    color: #ffda00;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.4px;
+    border: 1.5px solid #ffda00;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(218, 37, 29, 0.4);
+}
+
+@keyframes vnIslandPulse {
+    0%, 100% { transform: translateY(0);    filter: drop-shadow(0 3px 8px rgba(218,37,29,0.45)); }
+    50%       { transform: translateY(-3px); filter: drop-shadow(0 6px 14px rgba(218,37,29,0.65)); }
+}
+
+/* VN Island Popup */
+.vn-island-leaflet-popup .leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    border-top: 3px solid #da251d;
+    box-shadow: 0 8px 28px rgba(218, 37, 29, 0.2);
+    padding: 0;
+    overflow: hidden;
+    min-width: 200px;
+}
+
+.vn-island-leaflet-popup .leaflet-popup-content {
+    margin: 0;
+    width: 100% !important;
+}
+
+.vn-island-popup {
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+.vn-island-popup-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.vn-flag-emoji {
+    font-size: 20px;
+}
+
+.vn-island-popup-sub {
+    font-size: 11px;
+    color: #888;
+    margin-left: 28px;
+    font-style: italic;
+}
+
+.vn-island-popup-claim {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-top: 2px;
+}

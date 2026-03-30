@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
+builder.Services.AddControllers(); // For [ApiController] REST endpoints
 
 var app = builder.Build();
 
@@ -26,6 +27,8 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllers(); // Maps [Route] API controllers (TrackingApiController)
 
 app.MapControllerRoute(
     name: "default",

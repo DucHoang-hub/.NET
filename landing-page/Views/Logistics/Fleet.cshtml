@@ -4,6 +4,8 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="~/css/fleet-tracking.css" asp-append-version="true" />
     <style>
         .fleet-page {
             padding: 1.5rem;
@@ -531,7 +533,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr data-lat="21.0285" data-lng="105.8542">
+                <tr data-lat="21.0285" data-lng="105.8542" data-vehicle-id="VN-342808">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -555,6 +557,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-342808"
+                                onclick="handleTrackLive('VN-342808', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(21.0285, 105.8542, 'VN-342808')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -567,7 +573,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr data-lat="20.4464" data-lng="106.3369">
+                <tr data-lat="20.4464" data-lng="106.3369" data-vehicle-id="VN-954784">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -591,6 +597,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-954784"
+                                onclick="handleTrackLive('VN-954784', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(20.4464, 106.3369, 'VN-954784')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -603,7 +613,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr data-lat="21.2819" data-lng="105.2281">
+                <tr data-lat="21.2819" data-lng="105.2281" data-vehicle-id="VN-342809">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -627,6 +637,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-342809"
+                                onclick="handleTrackLive('VN-342809', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(21.2819, 105.2281, 'VN-342809')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -639,7 +653,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr data-lat="21.1861" data-lng="106.0763">
+                <tr data-lat="21.1861" data-lng="106.0763" data-vehicle-id="VN-745621">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -663,6 +677,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-745621"
+                                onclick="handleTrackLive('VN-745621', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(21.1861, 106.0763, 'VN-745621')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -675,7 +693,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr data-lat="21.0285" data-lng="105.8542">
+                <tr data-lat="21.0285" data-lng="105.8542" data-vehicle-id="VN-231456">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -699,6 +717,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-231456"
+                                onclick="handleTrackLive('VN-231456', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(21.0285, 105.8542, 'VN-231456')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -711,7 +733,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr data-lat="21.2819" data-lng="105.2281">
+                <tr data-lat="21.2819" data-lng="105.2281" data-vehicle-id="VN-889234">
                     <td>
                         <div class="vehicle-info">
                             <div class="vehicle-icon">
@@ -735,6 +757,10 @@
                     </td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-track-live" id="trackBtn-VN-889234"
+                                onclick="handleTrackLive('VN-889234', this)">
+                                <i class="fas fa-broadcast-tower"></i> Live
+                            </button>
                             <button class="btn-icon" title="View" onclick="showOnMap(21.2819, 105.2281, 'VN-889234')">
                                 <i class="fas fa-map-marker-alt"></i>
                             </button>
@@ -766,192 +792,194 @@
         </div>
     </div>
 
-    <!-- Map Section -->
-    <div class="fleet-table-card" style="margin-top: 1.5rem;">
-        <div class="table-header">
-            <h5>Bản Đồ Theo Dõi Xe</h5>
+    <!-- Map Section: Live Tracking -->
+    <div class="map-section-wrapper">
+        <div class="map-section-header">
+            <h5>
+                <i class="fas fa-satellite-dish"></i>
+                Bản Đồ Theo Dõi Xe - Live Tracking
+            </h5>
+            <div class="map-controls">
+                <button class="map-control-btn outline" id="btnFitAll"
+                    onclick="FleetTracking._fitAllMarkers()">
+                    <i class="fas fa-expand-arrows-alt"></i> Xem Tất Cả
+                </button>
+                <button class="map-control-btn danger" id="btnStopTracking"
+                    onclick="stopLiveTrackingUI()">
+                    <i class="fas fa-stop-circle"></i> Dừng Tracking
+                </button>
+            </div>
         </div>
-        <div id="fleetMap" style="height: 500px; width: 100%;"></div>
+
+        <!-- Map container (position: relative for the overlay panel) -->
+        <div style="position: relative;">
+            <div id="fleetMap"></div>
+            <!-- Live info overlay panel -->
+            <div id="trackingInfoPanel"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="map-legend">
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#28c76f;"></div>
+                Đang vận chuyển
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#ff9f43;"></div>
+                Đang tải hàng
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#00cfe8;"></div>
+                Đang dỡ hàng
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#ea5455;"></div>
+                Đang chờ
+            </div>
+            <div class="legend-item">
+                <div style="width:10px;height:10px;background:#ff9f43;border-radius:50%;"></div>
+                Kho hàng
+            </div>
+            <div class="legend-item">
+                <div style="width:10px;height:10px;background:#ea5455;border-radius:50%;"></div>
+                Điểm đến
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    <!-- Leaflet.js CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet.js -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
+    <!-- Fleet Tracking Engine -->
+    <script src="~/js/fleet-tracking.js" asp-append-version="true"></script>
+
     <script>
-        // Initialize map centered on Vietnam (Hà Nội)
-        const map = L.map('fleetMap').setView([21.0285, 105.8542], 8);
-
-        // Add OpenStreetMap tiles
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
-        }).addTo(map);
-
-        // Custom truck icon with pulsing animation
-        const truckIcon = L.divIcon({
-            html: '<div class="truck-marker"><i class="fas fa-truck"></i></div>',
-            className: 'custom-truck-icon',
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
-        });
-
-        // Add CSS for pulsing animation
-        const style = document.createElement('style');
-        style.textContent = `
-            .truck-marker {
-                position: relative;
-                width: 30px;
-                height: 30px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
+        // ─── VEHICLE DATA ────────────────────────────────────────
+        // [PRODUCTION] Load this from server-side model (e.g. Json.Serialize(Model.Vehicles))
+        const vehicleData = [
+            {
+                id: 'VN-342808', name: 'Scania 2021',
+                lat: 21.0285, lng: 105.8542,
+                destLat: 20.4464, destLng: 106.3369, destLocation: 'Thái Bình',
+                location: 'Hà Nội', route: 'Hà Nội → Thái Bình',
+                status: 'Đang vận chuyển', progress: '72%'
+            },
+            {
+                id: 'VN-954784', name: 'Volvo 2019',
+                lat: 20.4464, lng: 106.3369,
+                destLat: 21.2819, destLng: 105.2281, destLocation: 'Phú Thọ',
+                location: 'Thái Bình', route: 'Thái Bình → Phú Thọ',
+                status: 'Đang tải hàng', progress: '15%'
+            },
+            {
+                id: 'VN-342809', name: 'Mercedes 2022',
+                lat: 21.2819, lng: 105.2281,
+                destLat: 21.1861, destLng: 106.0763, destLocation: 'Bắc Ninh',
+                location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh',
+                status: 'Đang vận chuyển', progress: '58%'
+            },
+            {
+                id: 'VN-745621', name: 'MAN 2020',
+                lat: 21.1861, lng: 106.0763,
+                destLat: 21.0285, destLng: 105.8542, destLocation: 'Hà Nội',
+                location: 'Bắc Ninh', route: 'Bắc Ninh → Hà Nội',
+                status: 'Đang dỡ hàng', progress: '92%'
+            },
+            {
+                id: 'VN-231456', name: 'Iveco 2021',
+                lat: 21.0195, lng: 105.8632,
+                destLat: 20.4464, destLng: 106.3369, destLocation: 'Thái Bình',
+                location: 'Hà Nội', route: 'Hà Nội → Thái Bình',
+                status: 'Đang chờ', progress: '0%'
+            },
+            {
+                id: 'VN-889234', name: 'DAF 2023',
+                lat: 21.2750, lng: 105.2350,
+                destLat: 21.1861, destLng: 106.0763, destLocation: 'Bắc Ninh',
+                location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh',
+                status: 'Đang vận chuyển', progress: '45%'
             }
-            .truck-marker i {
-                color: #7367f0;
-                font-size: 24px;
-                z-index: 2;
-                filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-            }
-            .truck-marker::before {
-                content: '';
-                position: absolute;
-                width: 100%;
-                height: 100%;
-                background: rgba(115, 103, 240, 0.3);
-                border-radius: 50%;
-                animation: pulse 2s infinite;
-            }
-            @@keyframes pulse {
-                0% {
-                    transform: scale(1);
-                    opacity: 1;
-                }
-                50% {
-                    transform: scale(1.5);
-                    opacity: 0.5;
-                }
-                100% {
-                    transform: scale(1);
-                    opacity: 1;
-                }
-            }
-            .custom-truck-icon {
-                background: transparent !important;
-                border: none !important;
-            }
-        `;
-        document.head.appendChild(style);
-
-        // Vehicle data with coordinates
-        const vehicles = [
-            { id: 'VN-342808', name: 'Scania 2021', lat: 21.0285, lng: 105.8542, location: 'Hà Nội', route: 'Hà Nội → Thái Bình', status: 'Đang vận chuyển', progress: '72%' },
-            { id: 'VN-954784', name: 'Volvo 2019', lat: 20.4464, lng: 106.3369, location: 'Thái Bình', route: 'Thái Bình → Phú Thọ', status: 'Đang tải hàng', progress: '15%' },
-            { id: 'VN-342809', name: 'Mercedes 2022', lat: 21.2819, lng: 105.2281, location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh', status: 'Đang vận chuyển', progress: '58%' },
-            { id: 'VN-745621', name: 'MAN 2020', lat: 21.1861, lng: 106.0763, location: 'Bắc Ninh', route: 'Bắc Ninh → Hà Nội', status: 'Đang dỡ hàng', progress: '92%' },
-            { id: 'VN-231456', name: 'Iveco 2021', lat: 21.0285, lng: 105.8542, location: 'Hà Nội', route: 'Hà Nội → Thái Bình', status: 'Đang chờ', progress: '0%' },
-            { id: 'VN-889234', name: 'DAF 2023', lat: 21.2819, lng: 105.2281, location: 'Phú Thọ', route: 'Phú Thọ → Bắc Ninh', status: 'Đang vận chuyển', progress: '45%' }
         ];
 
-        // Add markers for each vehicle
-        const markers = {};
-        vehicles.forEach(vehicle => {
-            const marker = L.marker([vehicle.lat, vehicle.lng], { icon: truckIcon })
-                .addTo(map)
-                .bindPopup(`
-                    <div style="font-family: Inter, sans-serif;">
-                        <h6 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #5e5873;">
-                            <i class="fas fa-truck" style="color: #7367f0;"></i> ${vehicle.id}
-                        </h6>
-                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
-                            <strong>Xe:</strong> ${vehicle.name}
-                        </p>
-                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
-                            <strong>Vị trí:</strong> ${vehicle.location}
-                        </p>
-                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
-                            <strong>Tuyến đường:</strong> ${vehicle.route}
-                        </p>
-                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
-                            <strong>Trạng thái:</strong> ${vehicle.status}
-                        </p>
-                        <p style="margin: 4px 0; font-size: 12px; color: #6e6b7b;">
-                            <strong>Tiến độ:</strong> ${vehicle.progress}
-                        </p>
-                    </div>
-                `);
-            markers[vehicle.id] = marker;
+        // ─── INIT MAP ───────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            FleetTracking.init('fleetMap', vehicleData);
+
+            // Expose fitAll for button
+            FleetTracking._fitAllMarkers = function() {
+                const bounds = vehicleData.map(v => [v.lat, v.lng]);
+                FleetTracking.stopLiveTracking();
+                FleetState_fitBounds(bounds);
+            };
         });
 
-        // Function to show vehicle on map
-        window.showOnMap = function(lat, lng, vehicleId) {
-            // Zoom to vehicle location with smooth animation
-            map.flyTo([lat, lng], 14, {
-                duration: 1.5,
-                easeLinearity: 0.5
-            });
-            
-            // Open popup after animation
-            setTimeout(() => {
-                if (markers[vehicleId]) {
-                    markers[vehicleId].openPopup();
-                }
-            }, 1500);
-            
-            // Highlight selected row
-            document.querySelectorAll('.fleet-table tbody tr').forEach(row => {
-                row.classList.remove('selected');
-            });
-            
-            const selectedRow = Array.from(document.querySelectorAll('.fleet-table tbody tr')).find(row => {
-                return row.querySelector('.vehicle-details h6').textContent === vehicleId;
-            });
-            
-            if (selectedRow) {
-                selectedRow.classList.add('selected');
-                // Scroll to row if not visible
-                selectedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // helper: fit map to all markers
+        function FleetState_fitBounds(bounds) {
+            if (window.FleetTracking && FleetTracking._mapRef) {
+                FleetTracking._mapRef.fitBounds(bounds, { padding: [40, 40] });
             }
-        };
+        }
 
-        // Add click event to table rows
-        document.querySelectorAll('.fleet-table tbody tr').forEach(row => {
-            row.style.cursor = 'pointer';
-            row.addEventListener('click', function(e) {
-                // Don't trigger if clicking on action buttons
-                if (e.target.closest('.action-buttons')) return;
-                
-                const lat = parseFloat(this.dataset.lat);
-                const lng = parseFloat(this.dataset.lng);
-                const vehicleId = this.querySelector('.vehicle-details h6').textContent;
-                
-                if (lat && lng) {
-                    showOnMap(lat, lng, vehicleId);
-                }
+        // ─── TRACK LIVE BUTTON HANDLER ─────────────────────────
+        let currentTrackBtn = null;
+
+        async function handleTrackLive(vehicleId, btn) {
+            // Toggle: if same btn clicked again, stop tracking
+            if (btn.classList.contains('active')) {
+                stopLiveTrackingUI();
+                return;
+            }
+
+            // Deactivate previous button
+            if (currentTrackBtn && currentTrackBtn !== btn) {
+                currentTrackBtn.classList.remove('active');
+                currentTrackBtn.innerHTML = '<i class="fas fa-broadcast-tower"></i> Live';
+            }
+
+            // Activate new button
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fas fa-circle" style="animation:liveBlink 1s infinite;"></i> LIVE';
+            currentTrackBtn = btn;
+
+            // Show stop button
+            document.getElementById('btnStopTracking')?.classList.add('active');
+
+            // Start tracking
+            await FleetTracking.startLiveTracking(vehicleId);
+
+            // Scroll map into view
+            document.getElementById('fleetMap')?.scrollIntoView({
+                behavior: 'smooth', block: 'nearest'
             });
-            
-            // Add hover effect hint
-            row.title = 'Click để xem vị trí trên bản đồ';
-        });
+        }
 
-        // Auto-update vehicle positions (simulation)
-        setInterval(() => {
-            vehicles.forEach(vehicle => {
-                if (vehicle.status === 'Đang vận chuyển') {
-                    // Simulate movement (small random changes)
-                    const newLat = vehicle.lat + (Math.random() - 0.5) * 0.01;
-                    const newLng = vehicle.lng + (Math.random() - 0.5) * 0.01;
-                    
-                    if (markers[vehicle.id]) {
-                        markers[vehicle.id].setLatLng([newLat, newLng]);
+        function stopLiveTrackingUI() {
+            FleetTracking.stopLiveTracking();
+            if (currentTrackBtn) {
+                currentTrackBtn.classList.remove('active');
+                currentTrackBtn.innerHTML = '<i class="fas fa-broadcast-tower"></i> Live';
+                currentTrackBtn = null;
+            }
+            document.getElementById('btnStopTracking')?.classList.remove('active');
+        }
+
+        // ─── TABLE ROW CLICK ────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.fleet-table tbody tr').forEach(row => {
+                row.style.cursor = 'pointer';
+                row.addEventListener('click', function(e) {
+                    if (e.target.closest('.action-buttons')) return;
+                    const lat = parseFloat(this.dataset.lat);
+                    const lng = parseFloat(this.dataset.lng);
+                    const vehicleId = this.querySelector('.vehicle-details h6')?.textContent;
+                    if (lat && lng && vehicleId) {
+                        FleetTracking.focusVehicle(vehicleId);
                     }
-                    
-                    vehicle.lat = newLat;
-                    vehicle.lng = newLng;
-                }
+                });
+                row.title = 'Click để xem vị trí trên bản đồ';
             });
-        }, 5000); // Update every 5 seconds
+        });
     </script>
 }
+
