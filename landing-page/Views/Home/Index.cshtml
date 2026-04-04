@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Landing Page";
 }
 
@@ -100,7 +100,7 @@
             <p class="section-subtitle">Not just a set of tools, the package includes ready-to-deploy conceptual application.</p>
         </div>
         <div class="features-grid">
-            @foreach (var feature in ViewBag.Features as List<dynamic>)
+            @foreach (var feature in ViewBag.Features)
             {
                 <div class="feature-card">
                     <div class="feature-icon" style="--icon-color: @feature.Color;">
@@ -124,7 +124,7 @@
         </div>
         <div class="testimonials-slider">
             <div class="testimonials-track" id="testimonialsTrack">
-                @foreach (var t in ViewBag.Testimonials as List<dynamic>)
+                @foreach (var t in ViewBag.Testimonials)
                 {
                     <div class="testimonial-card">
                         <div class="testimonial-rating">
@@ -162,7 +162,7 @@
             <p class="section-subtitle">Who is behind these great-looking interfaces?</p>
         </div>
         <div class="team-grid">
-            @foreach (var member in ViewBag.TeamMembers as List<dynamic>)
+            @foreach (var member in ViewBag.TeamMembers)
             {
                 <div class="team-card">
                     <div class="team-avatar">
@@ -201,7 +201,7 @@
             <span class="save-badge">Save up to 10%</span>
         </div>
         <div class="pricing-grid">
-            @foreach (var plan in ViewBag.PricingPlans as List<dynamic>)
+            @foreach (var plan in ViewBag.PricingPlans)
             {
                 <div class="pricing-card @(plan.IsPopular ? "popular" : "")">
                     @if (plan.IsPopular)
@@ -219,9 +219,9 @@
                         <span class="period">/month</span>
                     </div>
                     <ul class="pricing-features">
-                        @foreach (var feature in plan.Features as List<string>)
+                        @foreach (var feature in plan.Features)
                         {
-                            <li><i class="fas fa-check"></i> @feature</li>
+                            <li><i class="fas fa-check"></i> @feature.Text</li>
                         }
                     </ul>
                     <a href="#" class="btn @(plan.IsPopular ? "btn-primary" : "btn-outline-primary") btn-block">Get Started</a>
@@ -235,7 +235,7 @@
 <section class="stats">
     <div class="container">
         <div class="stats-grid">
-            @foreach (var stat in ViewBag.Stats as List<dynamic>)
+            @foreach (var stat in ViewBag.Stats)
             {
                 <div class="stat-item">
                     <div class="stat-icon"><i class="@stat.Icon"></i></div>
@@ -259,7 +259,7 @@
         <div class="faq-grid">
             <div class="faq-column">
                 @{
-                    var faqs = ViewBag.FAQs as List<dynamic>;
+                    var faqs = ViewBag.FAQs as List<FrestLandingPage.Models.FAQ>;
                     int half = (int)Math.Ceiling(faqs.Count / 2.0);
                 }
                 @for (int i = 0; i < half; i++)

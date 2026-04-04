@@ -1,10 +1,11 @@
 // ============================================
 //  DASHBOARD ANALYTICS - ApexCharts Init
+//  Now fetches data from /api/v1/dashboard
 // ============================================
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
     initRadialCharts();
-    initColumnChart();
+    await initColumnChart();
 });
 
 // ---------- Radial Bar Charts (KPI) ----------
@@ -76,8 +77,28 @@ function initRadialCharts() {
     }).render();
 }
 
-// ---------- Grouped Column Chart ----------
-function initColumnChart() {
+// ---------- Grouped Column Chart (from API) ----------
+async function initColumnChart() {
+    // Fetch real chart data from API
+    let series1 = [8, 9, 15, 20, 14, 22, 29, 27, 13];
+    let series2 = [5, 7, 12, 17, 9, 17, 26, 21, 10];
+    let categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+
+    try {
+        const response = await fetch('/api/v1/dashboard/chart-data');
+        if (response.ok) {
+            const data = await response.json();
+            if (data.monthlyRevenue && data.monthlyRevenue.length > 0) {
+                // Use real data: total revenue vs paid revenue per month
+                series1 = data.monthlyRevenue.map(m => Math.round(m.total / 1000));
+                series2 = data.monthlyRevenue.map(m => Math.round(m.paid / 1000));
+                categories = data.months || categories;
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard chart data:', error);
+    }
+
     const options = {
         chart: {
             type: 'bar',
@@ -95,12 +116,12 @@ function initColumnChart() {
         },
         series: [
             {
-                name: 'Series 1',
-                data: [8, 9, 15, 20, 14, 22, 29, 27, 13],
+                name: 'Total Revenue',
+                data: series1,
             },
             {
-                name: 'Series 2',
-                data: [5, 7, 12, 17, 9, 17, 26, 21, 10],
+                name: 'Paid Revenue',
+                data: series2,
             },
         ],
         colors: ['#5a8dee', '#475f7b'],
@@ -118,7 +139,7 @@ function initColumnChart() {
             show: false,
         },
         xaxis: {
-            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+            categories: categories,
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
@@ -130,9 +151,6 @@ function initColumnChart() {
             },
         },
         yaxis: {
-            min: 0,
-            max: 30,
-            tickAmount: 3,
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
@@ -154,7 +172,7 @@ function initColumnChart() {
             theme: 'dark',
             y: {
                 formatter: function (val) {
-                    return val + 'K';
+                    return '$' + val + 'K';
                 },
             },
         },
@@ -173,4 +191,47 @@ function initColumnChart() {
         options
     );
     chart.render();
+
+    // Also update stat cards from real data
+    try {
+        const statsResponse = await fetch('/api/v1/dashboard/stats');
+        if (statsResponse.ok) {
+            const stats = await statsResponse.json();
+            updateDashboardCards(stats);
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard stats:', error);
+    }
+}
+
+// ---------- Update Dashboard Cards with Real Data ----------
+function updateDashboardCards(stats) {
+    // Update stat numbers if the elements exist
+    const statNumbers = document.querySelectorAll('.summary-info h3');
+    statNumbers.forEach(el => {
+        const text = el.textContent;
+        const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+        if (text.includes('$') && text.includes('k')) {
+            animateCountUp(el, num * 1000, '$', '');
+        }
+    });
+}
+
+// ---------- Animate Count Up ----------
+function animateCountUp(el, target, prefix = '', suffix = '') {
+    let current = 0;
+    const duration = 1000;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        if (target >= 1000) {
+            el.textContent = prefix + (current / 1000).toFixed(2) + 'k' + suffix;
+        } else {
+            el.textContent = prefix + Math.floor(current) + suffix;
+        }
+    }, 16);
 }

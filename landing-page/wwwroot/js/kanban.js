@@ -1,10 +1,13 @@
 /* ============================================
    KANBAN APP - JavaScript
-   Frest Admin Template Style
+   Now fetches data from /api/v1/kanban
    ============================================ */
 
 (() => {
     'use strict';
+
+    // ===== API CONFIG =====
+    const API_BASE = '/api/v1/kanban';
 
     // ===== AVATAR COLORS =====
     const avatarColors = ['#7367f0', '#28c76f', '#ff9f43', '#ea5455', '#00cfe8', '#a855f7'];
@@ -19,102 +22,8 @@
         'Charts & Maps': { bg: 'rgba(0,207,232,0.12)', color: '#00cfe8', class: 'label-charts-maps' }
     };
 
-    // ===== BOARD DATA =====
-    let nextTaskId = 100;
-    let nextColumnId = 10;
-
-    let boardData = [
-        {
-            id: 1,
-            title: 'In Progress',
-            tasks: [
-                {
-                    id: 1,
-                    title: 'Research FAQ page UX',
-                    label: 'UX',
-                    image: null,
-                    views: 4,
-                    comments: 12,
-                    assignees: ['JD', 'AK'],
-                    assigneeColors: ['#7367f0', '#28c76f'],
-                    dueDate: '2026-04-05',
-                    description: ''
-                },
-                {
-                    id: 2,
-                    title: 'Review Javascript code',
-                    label: 'Code Review',
-                    image: null,
-                    views: 2,
-                    comments: 8,
-                    assignees: ['MR', 'LP'],
-                    assigneeColors: ['#ff9f43', '#ea5455'],
-                    dueDate: '2026-04-10',
-                    description: ''
-                }
-            ]
-        },
-        {
-            id: 2,
-            title: 'In Review',
-            tasks: [
-                {
-                    id: 3,
-                    title: 'Review completed Apps',
-                    label: 'Info',
-                    image: null,
-                    views: 8,
-                    comments: 17,
-                    assignees: ['SK', 'TN'],
-                    assigneeColors: ['#00cfe8', '#a855f7'],
-                    dueDate: '2026-03-28',
-                    description: ''
-                },
-                {
-                    id: 4,
-                    title: 'Find new images for pages',
-                    label: 'Images',
-                    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=250&fit=crop',
-                    views: 10,
-                    comments: 18,
-                    assignees: ['JD', 'AK', 'MR', 'LP'],
-                    assigneeColors: ['#7367f0', '#28c76f', '#ff9f43', '#ea5455'],
-                    dueDate: '2026-04-15',
-                    description: ''
-                }
-            ]
-        },
-        {
-            id: 3,
-            title: 'Done',
-            tasks: [
-                {
-                    id: 5,
-                    title: 'Forms & Tables section',
-                    label: 'App',
-                    image: null,
-                    views: 1,
-                    comments: 4,
-                    assignees: ['JD', 'AK', 'SK', 'TN'],
-                    assigneeColors: ['#7367f0', '#28c76f', '#00cfe8', '#a855f7'],
-                    dueDate: '2026-03-15',
-                    description: ''
-                },
-                {
-                    id: 6,
-                    title: 'Completed Charts & Maps',
-                    label: 'Charts & Maps',
-                    image: null,
-                    views: 6,
-                    comments: 21,
-                    assignees: ['MR'],
-                    assigneeColors: ['#ff9f43'],
-                    dueDate: '2026-03-20',
-                    description: ''
-                }
-            ]
-        }
-    ];
+    // ===== BOARD DATA (loaded from API) =====
+    let boardData = [];
 
     // ===== ACTIVITY DATA =====
     const activityData = [
@@ -137,6 +46,98 @@
     const kanbanSidebar = document.getElementById('kanbanSidebar');
     const kanbanSidebarOverlay = document.getElementById('kanbanSidebarOverlay');
     const taskForm = document.getElementById('taskForm');
+
+    // ===== API FUNCTIONS =====
+    async function fetchBoard() {
+        try {
+            const response = await fetch(`${API_BASE}/board`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            boardData = result.data || [];
+            renderBoard();
+        } catch (error) {
+            console.error('Error fetching kanban board:', error);
+            kanbanBoard.innerHTML = '<div style="padding:2rem;text-align:center;color:#ea5455;">Error loading board data</div>';
+        }
+    }
+
+    async function createColumnApi(title) {
+        try {
+            const response = await fetch(`${API_BASE}/columns`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title })
+            });
+            return await response.json();
+        } catch (error) {
+            console.error('Error creating column:', error);
+        }
+    }
+
+    async function updateColumnApi(id, title) {
+        try {
+            await fetch(`${API_BASE}/columns/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title })
+            });
+        } catch (error) {
+            console.error('Error updating column:', error);
+        }
+    }
+
+    async function deleteColumnApi(id) {
+        try {
+            await fetch(`${API_BASE}/columns/${id}`, { method: 'DELETE' });
+        } catch (error) {
+            console.error('Error deleting column:', error);
+        }
+    }
+
+    async function createTaskApi(taskData) {
+        try {
+            const response = await fetch(`${API_BASE}/tasks`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(taskData)
+            });
+            return await response.json();
+        } catch (error) {
+            console.error('Error creating task:', error);
+        }
+    }
+
+    async function updateTaskApi(id, taskData) {
+        try {
+            await fetch(`${API_BASE}/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(taskData)
+            });
+        } catch (error) {
+            console.error('Error updating task:', error);
+        }
+    }
+
+    async function moveTaskApi(id, targetColumnId) {
+        try {
+            await fetch(`${API_BASE}/tasks/${id}/move`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ targetColumnId })
+            });
+        } catch (error) {
+            console.error('Error moving task:', error);
+        }
+    }
+
+    async function deleteTaskApi(id) {
+        try {
+            await fetch(`${API_BASE}/tasks/${id}`, { method: 'DELETE' });
+        } catch (error) {
+            console.error('Error deleting task:', error);
+        }
+    }
 
     // ===== RENDER BOARD =====
     function renderBoard() {
@@ -182,12 +183,15 @@
         const lbl = labelConfig[task.label] || labelConfig['UX'];
         const labelClass = lbl.class;
 
+        const assignees = Array.isArray(task.assignees) ? task.assignees : [];
+        const assigneeColors = Array.isArray(task.assigneeColors) ? task.assigneeColors : [];
+
         const imageHtml = task.image
             ? `<div class="kanban-card-image"><img src="${task.image}" alt="${task.title}" loading="lazy" /></div>`
             : '';
 
-        const avatarsHtml = task.assignees.map((a, i) =>
-            `<div class="kanban-avatar" style="background:${task.assigneeColors[i] || avatarColors[i % avatarColors.length]};">${a}</div>`
+        const avatarsHtml = assignees.map((a, i) =>
+            `<div class="kanban-avatar" style="background:${assigneeColors[i] || avatarColors[i % avatarColors.length]};">${a}</div>`
         ).join('');
 
         return `
@@ -224,7 +228,6 @@
                 e.stopPropagation();
                 const colId = btn.dataset.colId;
                 const dropdown = document.getElementById(`colDropdown${colId}`);
-                // Close all others
                 document.querySelectorAll('.kanban-column-dropdown.show').forEach(d => {
                     if (d !== dropdown) d.classList.remove('show');
                 });
@@ -237,28 +240,27 @@
             document.querySelectorAll('.kanban-column-dropdown.show').forEach(d => d.classList.remove('show'));
         });
 
-        // Delete column
+        // Delete column (via API)
         document.querySelectorAll('.delete-col').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const colId = parseInt(btn.dataset.colId);
-                boardData = boardData.filter(c => c.id !== colId);
-                renderBoard();
+                await deleteColumnApi(colId);
+                await fetchBoard();
             });
         });
 
-        // Rename column
+        // Rename column (via API)
         document.querySelectorAll('.rename-col').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const colId = parseInt(btn.dataset.colId);
                 const col = boardData.find(c => c.id === colId);
                 if (!col) return;
-                const titleEl = btn.closest('.kanban-column').querySelector('.kanban-column-title');
                 const newTitle = prompt('Rename board:', col.title);
                 if (newTitle && newTitle.trim()) {
-                    col.title = newTitle.trim();
-                    titleEl.textContent = col.title;
+                    await updateColumnApi(colId, newTitle.trim());
+                    await fetchBoard();
                 }
                 document.querySelectorAll('.kanban-column-dropdown.show').forEach(d => d.classList.remove('show'));
             });
@@ -305,27 +307,21 @@
                 }
             });
 
-            body.addEventListener('drop', (e) => {
+            body.addEventListener('drop', async (e) => {
                 e.preventDefault();
                 body.classList.remove('drag-over');
 
                 const targetColId = parseInt(body.dataset.columnId);
                 if (draggedTaskId === null || draggedFromColumnId === null) return;
 
-                // Find and move task
-                const fromCol = boardData.find(c => c.id === draggedFromColumnId);
-                const toCol = boardData.find(c => c.id === targetColId);
-                if (!fromCol || !toCol) return;
-
-                const taskIdx = fromCol.tasks.findIndex(t => t.id === draggedTaskId);
-                if (taskIdx === -1) return;
-
-                const [task] = fromCol.tasks.splice(taskIdx, 1);
-                toCol.tasks.push(task);
+                // Call API to move task
+                await moveTaskApi(draggedTaskId, targetColId);
 
                 draggedTaskId = null;
                 draggedFromColumnId = null;
-                renderBoard();
+
+                // Refresh board from API
+                await fetchBoard();
             });
         });
     }
@@ -377,7 +373,6 @@
     function showSidebar() {
         kanbanSidebar.classList.add('active');
         kanbanSidebarOverlay.classList.add('active');
-        // Switch to edit tab
         switchTab('edit');
     }
 
@@ -398,8 +393,11 @@
 
     function renderAssignees(task) {
         const container = document.getElementById('taskAssigned');
-        let html = task.assignees.map((a, i) =>
-            `<div class="kanban-assigned-avatar" style="background:${task.assigneeColors[i] || avatarColors[i % avatarColors.length]};">${a}</div>`
+        const assignees = Array.isArray(task.assignees) ? task.assignees : [];
+        const assigneeColors = Array.isArray(task.assigneeColors) ? task.assigneeColors : [];
+
+        let html = assignees.map((a, i) =>
+            `<div class="kanban-assigned-avatar" style="background:${assigneeColors[i] || avatarColors[i % avatarColors.length]};">${a}</div>`
         ).join('');
         html += `<button class="kanban-add-assignee" type="button"><i class="fas fa-plus"></i></button>`;
         container.innerHTML = html;
@@ -427,8 +425,8 @@
         document.getElementById(tabName === 'edit' ? 'editContent' : 'activityContent')?.classList.add('active');
     }
 
-    // ===== SAVE TASK =====
-    function saveTask(e) {
+    // ===== SAVE TASK (via API) =====
+    async function saveTask(e) {
         e.preventDefault();
 
         const title = document.getElementById('taskTitle').value.trim();
@@ -438,52 +436,40 @@
         const dueDate = document.getElementById('taskDueDate').value;
 
         if (editingTaskId) {
-            // Update existing
-            const col = boardData.find(c => c.id === editingColumnId);
-            if (!col) return;
-            const task = col.tasks.find(t => t.id === editingTaskId);
-            if (!task) return;
-
-            task.title = title;
-            task.label = label;
-            task.dueDate = dueDate;
-        } else {
-            // Add new
-            const col = boardData.find(c => c.id === editingColumnId);
-            if (!col) return;
-
-            col.tasks.push({
-                id: nextTaskId++,
+            // Update existing via API
+            await updateTaskApi(editingTaskId, {
                 title,
                 label,
-                image: null,
-                views: 0,
-                comments: 0,
-                assignees: ['U'],
-                assigneeColors: [avatarColors[Math.floor(Math.random() * avatarColors.length)]],
-                dueDate,
-                description: ''
+                dueDate: dueDate || null,
+                columnId: editingColumnId
+            });
+        } else {
+            // Create new via API
+            await createTaskApi({
+                title,
+                label,
+                dueDate: dueDate || null,
+                columnId: editingColumnId,
+                assignees: 'U',
+                assigneeColors: avatarColors[Math.floor(Math.random() * avatarColors.length)]
             });
         }
 
         closeSidebar();
-        renderBoard();
+        await fetchBoard();
     }
 
-    function deleteTask() {
-        if (editingTaskId && editingColumnId) {
-            const col = boardData.find(c => c.id === editingColumnId);
-            if (col) {
-                col.tasks = col.tasks.filter(t => t.id !== editingTaskId);
-            }
+    async function deleteTask() {
+        if (editingTaskId) {
+            await deleteTaskApi(editingTaskId);
             editingTaskId = null;
             editingColumnId = null;
             closeSidebar();
-            renderBoard();
+            await fetchBoard();
         }
     }
 
-    // ===== ADD COLUMN =====
+    // ===== ADD COLUMN (via API) =====
     function openAddColumnModal() {
         document.getElementById('addColumnModal').classList.add('active');
         document.getElementById('addColumnModalOverlay').classList.add('active');
@@ -496,18 +482,13 @@
         document.getElementById('addColumnModalOverlay').classList.remove('active');
     }
 
-    function addColumn() {
+    async function addColumn() {
         const title = document.getElementById('newColumnTitle').value.trim();
         if (!title) return;
 
-        boardData.push({
-            id: nextColumnId++,
-            title,
-            tasks: []
-        });
-
+        await createColumnApi(title);
         closeAddColumnModal();
-        renderBoard();
+        await fetchBoard();
     }
 
     // ===== EVENT BINDINGS =====
@@ -555,9 +536,9 @@
     }
 
     // ===== INIT =====
-    function init() {
+    async function init() {
         bindEvents();
-        renderBoard();
+        await fetchBoard();
     }
 
     if (document.readyState === 'loading') {

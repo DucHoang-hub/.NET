@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Connections;
-// using FrestLandingPage.Data;
+using Microsoft.EntityFrameworkCore;
+using FrestLandingPage.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,17 +7,33 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 builder.Services.AddControllers(); // For [ApiController] REST endpoints
 
+// Register ApplicationDbContext with MSSQL
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 var app = builder.Build();
 
-// var builder = WebApplication.CreateBuilder(args);
+// Seed database on startup
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    try
+    {
+        await DbSeeder.SeedAsync(context);
+        Console.WriteLine("✅ Database seeded successfully!");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"❌ Database seed error: {ex.Message}");
+        Console.WriteLine(ex.ToString());
+    }
+}
 
-// builder.Services.AddDbContext<ApplicationDbContext>(options =>
-//     options.UseSqlServer(builder.Configuration.GetConnectionString(DefaultConnectionContext)));
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // The default HSTS value is 30 days.
     app.UseHsts();
 }
 
@@ -28,7 +44,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllers(); // Maps [Route] API controllers (TrackingApiController)
+app.MapControllers(); // Maps [Route] API controllers
 
 app.MapControllerRoute(
     name: "default",

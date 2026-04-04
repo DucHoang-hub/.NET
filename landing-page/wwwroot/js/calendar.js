@@ -1,10 +1,13 @@
 /* ============================================
    CALENDAR APP - JavaScript
-   Frest Admin Template Style
+   Now fetches data from /api/v1/calendar
    ============================================ */
 
 (() => {
     'use strict';
+
+    // ===== API CONFIG =====
+    const API_BASE = '/api/v1/calendar';
 
     // ===== LABEL COLORS =====
     const labelColors = {
@@ -15,120 +18,13 @@
         etc: '#00cfe8'
     };
 
-    // ===== EVENTS DATA =====
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth();
-
-    let events = [
-        {
-            id: 1,
-            title: 'Design Review',
-            start: new Date(y, m, 8, 20, 10),
-            end: new Date(y, m, 9, 20, 10),
-            label: 'business',
-            allDay: false,
-            url: 'https://www.google.com',
-            location: 'Office',
-            description: 'Review the design for the new project'
-        },
-        {
-            id: 2,
-            title: 'Meeting With Client',
-            start: new Date(y, m, 20, 10, 0),
-            end: new Date(y, m, 20, 11, 30),
-            label: 'business',
-            allDay: false,
-            url: '',
-            location: 'Conference Room',
-            description: ''
-        },
-        {
-            id: 3,
-            title: 'Family Trip',
-            start: new Date(y, m, 22),
-            end: new Date(y, m, 24),
-            label: 'family',
-            allDay: true,
-            url: '',
-            location: 'Beach Resort',
-            description: 'Annual family vacation'
-        },
-        {
-            id: 4,
-            title: 'Dinner',
-            start: new Date(y, m, 18, 12, 0),
-            end: new Date(y, m, 18, 14, 0),
-            label: 'personal',
-            allDay: false,
-            url: '',
-            location: 'Restaurant',
-            description: 'Dinner with friends'
-        },
-        {
-            id: 5,
-            title: "Dart Game?",
-            start: new Date(y, m, 18, 15, 0),
-            end: new Date(y, m, 18, 17, 0),
-            label: 'etc',
-            allDay: false,
-            url: '',
-            location: 'Game Center',
-            description: ''
-        },
-        {
-            id: 6,
-            title: "Doctor's Appointment",
-            start: new Date(y, m, 20, 12, 0),
-            end: new Date(y, m, 20, 13, 0),
-            label: 'personal',
-            allDay: false,
-            url: '',
-            location: 'City Hospital',
-            description: 'Annual checkup'
-        },
-        {
-            id: 7,
-            title: 'Monthly Meeting',
-            start: new Date(y, m + 1, 1, 10, 0),
-            end: new Date(y, m + 1, 1, 12, 0),
-            label: 'business',
-            allDay: false,
-            url: '',
-            location: 'Board Room',
-            description: 'Monthly team sync'
-        },
-        {
-            id: 8,
-            title: 'Birthday Party',
-            start: new Date(y, m, 18, 18, 0),
-            end: new Date(y, m, 18, 22, 0),
-            label: 'personal',
-            allDay: false,
-            url: '',
-            location: 'Home',
-            description: ''
-        },
-        {
-            id: 9,
-            title: 'National Holiday',
-            start: new Date(y, m, 25),
-            end: new Date(y, m, 25),
-            label: 'holiday',
-            allDay: true,
-            url: '',
-            location: '',
-            description: 'Public holiday'
-        }
-    ];
-
     // ===== STATE =====
+    let events = [];
     let currentDate = new Date();
     let currentView = 'month';
     let miniCalDate = new Date();
     let editingEventId = null;
     let activeFilters = ['personal', 'business', 'family', 'holiday', 'etc'];
-    let nextId = 10;
 
     // ===== MONTHS & DAYS =====
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -146,6 +42,56 @@
     const eventForm = document.getElementById('eventForm');
     const calendarSidebar = document.getElementById('calendarSidebar');
     const calendarSidebarOverlay = document.getElementById('calendarSidebarOverlay');
+
+    // ===== API FUNCTIONS =====
+    async function fetchEvents() {
+        try {
+            const response = await fetch(`${API_BASE}/events`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            events = (result.data || []).map(e => ({
+                ...e,
+                start: new Date(e.start),
+                end: new Date(e.end)
+            }));
+        } catch (error) {
+            console.error('Error fetching calendar events:', error);
+            events = [];
+        }
+    }
+
+    async function createEventApi(eventData) {
+        try {
+            const response = await fetch(`${API_BASE}/events`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventData)
+            });
+            return await response.json();
+        } catch (error) {
+            console.error('Error creating event:', error);
+        }
+    }
+
+    async function updateEventApi(id, eventData) {
+        try {
+            await fetch(`${API_BASE}/events/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventData)
+            });
+        } catch (error) {
+            console.error('Error updating event:', error);
+        }
+    }
+
+    async function deleteEventApi(id) {
+        try {
+            await fetch(`${API_BASE}/events/${id}`, { method: 'DELETE' });
+        } catch (error) {
+            console.error('Error deleting event:', error);
+        }
+    }
 
     // ===== UTILITY =====
     function formatTime(date) {
@@ -205,13 +151,11 @@
 
         let html = '';
 
-        // Previous month days
         for (let i = firstDay - 1; i >= 0; i--) {
             const day = daysInPrevMonth - i;
             html += `<span class="mini-cal-day other-month">${day}</span>`;
         }
 
-        // Current month days
         const today = new Date();
         for (let d = 1; d <= daysInMonth; d++) {
             const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
@@ -222,7 +166,6 @@
             html += `<span class="${cls}" data-date="${d}" data-month="${month}" data-year="${year}">${d}</span>`;
         }
 
-        // Next month days
         const totalCells = firstDay + daysInMonth;
         const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
         for (let i = 1; i <= remaining; i++) {
@@ -231,7 +174,6 @@
 
         miniCalDays.innerHTML = html;
 
-        // Click handlers
         miniCalDays.querySelectorAll('.mini-cal-day:not(.other-month)').forEach(el => {
             el.addEventListener('click', () => {
                 const d = parseInt(el.dataset.date);
@@ -257,7 +199,6 @@
         let html = '';
         const today = new Date();
 
-        // Previous month
         for (let i = firstDay - 1; i >= 0; i--) {
             const day = daysInPrevMonth - i;
             const cellDate = new Date(year, month - 1, day);
@@ -265,7 +206,6 @@
             html += renderDayCell(day, cellDate, dayEvents, true);
         }
 
-        // Current month
         for (let d = 1; d <= daysInMonth; d++) {
             const cellDate = new Date(year, month, d);
             const isToday = isSameDay(cellDate, today);
@@ -273,7 +213,6 @@
             html += renderDayCell(d, cellDate, dayEvents, false, isToday);
         }
 
-        // Next month
         const totalCells = firstDay + daysInMonth;
         const rows = Math.ceil(totalCells / 7);
         const remaining = rows * 7 - totalCells;
@@ -285,7 +224,6 @@
 
         calDaysGrid.innerHTML = html;
 
-        // Bind event clicks
         calDaysGrid.querySelectorAll('.cal-event').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -294,7 +232,6 @@
             });
         });
 
-        // Bind cell clicks for adding events
         calDaysGrid.querySelectorAll('.cal-day-cell').forEach(cell => {
             cell.addEventListener('click', () => {
                 const date = cell.dataset.date;
@@ -336,7 +273,6 @@
 
         calendarTitle.textContent = `${monthNames[weekStart.getMonth()]} ${weekStart.getFullYear()}`;
 
-        // Header
         let headerHtml = '<div class="week-header-cell"></div>';
         for (let i = 0; i < 7; i++) {
             const d = new Date(weekStart);
@@ -349,7 +285,6 @@
         }
         document.getElementById('weekHeader').innerHTML = headerHtml;
 
-        // Body - time slots
         let bodyHtml = '';
         for (let h = 0; h < 24; h++) {
             const timeStr = h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
@@ -374,7 +309,6 @@
         }
         document.getElementById('weekBody').innerHTML = bodyHtml;
 
-        // Bind events
         document.querySelectorAll('#weekBody .week-event').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -391,7 +325,6 @@
 
     // ===== RENDER DAY VIEW =====
     function renderDayView() {
-        const today = new Date();
         calendarTitle.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getDate()}, ${currentDate.getFullYear()}`;
 
         document.getElementById('dayHeader').innerHTML = `<div class="day-header-title">${dayNames[currentDate.getDay()]}, ${monthNames[currentDate.getMonth()]} ${currentDate.getDate()}</div>`;
@@ -581,8 +514,8 @@
         dot.style.background = labelColors[val] || '#808390';
     }
 
-    // ===== SAVE EVENT =====
-    function saveEvent(e) {
+    // ===== SAVE EVENT (via API) =====
+    async function saveEvent(e) {
         e.preventDefault();
 
         const title = document.getElementById('eventTitle').value.trim();
@@ -596,35 +529,34 @@
         const location = document.getElementById('eventLocation').value;
         const description = document.getElementById('eventDescription').value;
 
+        const eventData = {
+            title,
+            label,
+            start: startDate.toISOString(),
+            end: endDate.toISOString(),
+            allDay,
+            url,
+            location,
+            description
+        };
+
         if (editingEventId) {
-            const ev = events.find(e => e.id === editingEventId);
-            if (ev) {
-                ev.title = title;
-                ev.label = label;
-                ev.start = startDate;
-                ev.end = endDate;
-                ev.allDay = allDay;
-                ev.url = url;
-                ev.location = location;
-                ev.description = description;
-            }
+            await updateEventApi(editingEventId, eventData);
         } else {
-            events.push({
-                id: nextId++,
-                title, label, start: startDate, end: endDate,
-                allDay, url, location, description
-            });
+            await createEventApi(eventData);
         }
 
         closeEventSidebar();
+        await fetchEvents();
         renderAll();
     }
 
-    function deleteEvent() {
+    async function deleteEvent() {
         if (editingEventId) {
-            events = events.filter(e => e.id !== editingEventId);
+            await deleteEventApi(editingEventId);
             editingEventId = null;
             closeEventSidebar();
+            await fetchEvents();
             renderAll();
         }
     }
@@ -670,11 +602,9 @@
 
     // ===== EVENT BINDINGS =====
     function bindEvents() {
-        // Navigation
         document.getElementById('calPrev')?.addEventListener('click', () => navigate(-1));
         document.getElementById('calNext')?.addEventListener('click', () => navigate(1));
 
-        // Mini calendar nav
         document.getElementById('miniCalPrev')?.addEventListener('click', () => {
             miniCalDate.setMonth(miniCalDate.getMonth() - 1);
             renderMiniCalendar();
@@ -684,45 +614,36 @@
             renderMiniCalendar();
         });
 
-        // View buttons
         document.querySelectorAll('.cal-view-btn').forEach(btn => {
             btn.addEventListener('click', () => switchView(btn.dataset.view));
         });
 
-        // Add Event
         document.getElementById('btnAddEvent')?.addEventListener('click', () => {
             openAddEvent(new Date());
             closeCalendarSidebar();
         });
 
-        // Event sidebar
         document.getElementById('eventSidebarClose')?.addEventListener('click', closeEventSidebar);
         eventSidebarOverlay?.addEventListener('click', closeEventSidebar);
 
-        // Event form
         eventForm?.addEventListener('submit', saveEvent);
         document.getElementById('btnEventDelete')?.addEventListener('click', deleteEvent);
         document.getElementById('btnEventReset')?.addEventListener('click', () => eventForm.reset());
 
-        // Label dropdown
         document.getElementById('eventLabel')?.addEventListener('change', updateLabelDot);
 
-        // All Day toggle
         document.getElementById('eventAllDayToggle')?.addEventListener('click', function () {
             this.classList.toggle('active');
         });
 
-        // Filters
         document.getElementById('filterAll')?.addEventListener('change', toggleAllFilters);
         document.querySelectorAll('.filter-checkbox:not(.filter-all)').forEach(cb => {
             cb.addEventListener('change', updateFilters);
         });
 
-        // Mobile sidebar
         document.getElementById('calendarSidebarToggle')?.addEventListener('click', toggleCalendarSidebar);
         calendarSidebarOverlay?.addEventListener('click', closeCalendarSidebar);
 
-        // Keyboard
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 if (eventSidebar.classList.contains('active')) closeEventSidebar();
@@ -731,8 +652,9 @@
     }
 
     // ===== INIT =====
-    function init() {
+    async function init() {
         bindEvents();
+        await fetchEvents();
         renderAll();
     }
 

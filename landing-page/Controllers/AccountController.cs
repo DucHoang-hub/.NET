@@ -1,9 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using FrestLandingPage.Data;
 
 namespace FrestLandingPage.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly ApplicationDbContext _context;
+
+        public AccountController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
         // GET: /Account/Login
         public IActionResult Login()
         {
@@ -12,9 +21,23 @@ namespace FrestLandingPage.Controllers
 
         // POST: /Account/Login
         [HttpPost]
-        public IActionResult Login(string email, string password, bool rememberMe)
+        public async Task<IActionResult> Login(string email, string password, bool rememberMe)
         {
-            // TODO: Implement actual login logic
+            var passwordHash = HashPassword(password);
+            var user = await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.Email == email && u.PasswordHash == passwordHash && u.IsActive);
+
+            if (user == null)
+            {
+                ViewBag.Error = "Invalid email or password!";
+                return View();
+            }
+
+            // Update last login
+            user.LastLoginAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
             TempData["Success"] = "Login successful!";
             return RedirectToAction("Index", "Dashboard");
         }
@@ -27,9 +50,36 @@ namespace FrestLandingPage.Controllers
 
         // POST: /Account/Register
         [HttpPost]
-        public IActionResult Register(string username, string email, string password)
+        public async Task<IActionResult> Register(string username, string email, string password)
         {
-            // TODO: Implement actual registration logic
+            // Check duplicates
+            if (await _context.Users.AnyAsync(u => u.Email == email))
+            {
+                ViewBag.Error = "Email already exists!";
+                return View();
+            }
+
+            if (await _context.Users.AnyAsync(u => u.Username == username))
+            {
+                ViewBag.Error = "Username already exists!";
+                return View();
+            }
+
+            var userRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "User");
+
+            var user = new Models.User
+            {
+                Username = username,
+                Email = email,
+                PasswordHash = HashPassword(password),
+                IsActive = true,
+                RoleId = userRole?.Id,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
             TempData["Success"] = "Account created successfully!";
             return RedirectToAction("Login");
         }
@@ -42,24 +92,29 @@ namespace FrestLandingPage.Controllers
 
         // POST: /Account/ForgotPassword
         [HttpPost]
-        public IActionResult ForgotPassword(string email)
+        public async Task<IActionResult> ForgotPassword(string email)
         {
-            // TODO: Implement actual forgot password logic (send email)
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+            {
+                ViewBag.Error = "Email not found!";
+                return View();
+            }
+
             return RedirectToAction("ResetPassword", new { email = email });
         }
 
         // GET: /Account/ResetPassword
         public IActionResult ResetPassword(string email)
         {
-            ViewBag.Email = email ?? "john.doe@email.com";
+            ViewBag.Email = email ?? "";
             return View();
         }
 
         // POST: /Account/ResetPassword
         [HttpPost]
-        public IActionResult ResetPassword(string email, string newPassword, string confirmPassword)
+        public async Task<IActionResult> ResetPassword(string email, string newPassword, string confirmPassword)
         {
-            // TODO: Implement actual reset password logic
             if (newPassword != confirmPassword)
             {
                 ViewBag.Error = "Passwords do not match!";
@@ -67,8 +122,27 @@ namespace FrestLandingPage.Controllers
                 return View();
             }
 
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+            {
+                ViewBag.Error = "User not found!";
+                ViewBag.Email = email;
+                return View();
+            }
+
+            user.PasswordHash = HashPassword(newPassword);
+            await _context.SaveChangesAsync();
+
             TempData["Success"] = "Password has been reset successfully!";
             return RedirectToAction("Login");
+        }
+
+        private static string HashPassword(string password)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var bytes = System.Text.Encoding.UTF8.GetBytes(password + "FrestSalt2024");
+            var hash = sha.ComputeHash(bytes);
+            return Convert.ToBase64String(hash);
         }
     }
 }

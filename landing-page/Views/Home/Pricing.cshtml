@@ -31,7 +31,7 @@
 <section class="pricing-cards-section">
     <div class="container">
         <div class="pricing-cards-grid">
-            @foreach (var plan in ViewBag.PricingPlans as List<dynamic>)
+            @foreach (var plan in ViewBag.PricingPlans)
             {
                 var isPro = plan.Name == "Pro";
                 <div class="pricing-plan-card @(isPro ? "popular" : "")">
@@ -48,15 +48,15 @@
                     </div>
                     <div class="plan-price">
                         <span class="plan-currency">$</span>
-                        <span class="plan-amount" data-monthly="@plan.Price" data-annual="@plan.AnnualPrice">@plan.Price</span>
+                        <span class="plan-amount" data-monthly="@plan.MonthlyPrice" data-annual="@plan.AnnualPrice">@plan.MonthlyPrice</span>
                         <span class="plan-period">/month</span>
                     </div>
                     <p class="plan-description">@plan.Description</p>
                     <ul class="plan-features-list">
-                        @foreach (var feature in plan.Features as List<dynamic>)
+                        @foreach (var feature in plan.Features)
                         {
-                            <li class="@(feature.Included ? "included" : "excluded")">
-                                <i class="fas @(feature.Included ? "fa-check-circle" : "fa-times-circle")"></i>
+                            <li class="@(feature.IsIncluded ? "included" : "excluded")">
+                                <i class="fas @(feature.IsIncluded ? "fa-check-circle" : "fa-times-circle")"></i>
                                 <span>@feature.Text</span>
                             </li>
                         }
@@ -106,44 +106,26 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var group in ViewBag.ComparisonFeatures as List<dynamic>)
+                    @foreach (var group in ViewBag.ComparisonFeatures)
                     {
-                        foreach (var item in group.Items as List<dynamic>)
+                        foreach (var item in group)
                         {
                             <tr>
                                 <td class="feature-name">@item.Name</td>
                                 <td class="plan-value">
-                                    @if (item.Starter is bool starterBool)
-                                    {
-                                        if (starterBool)
-                                        { <i class="fas fa-check text-success"></i> }
-                                        else
-                                        { <i class="fas fa-times text-muted"></i> }
-                                    }
-                                    else
-                                    { <span>@item.Starter</span> }
+                                    @if (item.StarterValue == "true") { <i class="fas fa-check text-success"></i> }
+                                    else if (item.StarterValue == "false") { <i class="fas fa-times text-muted"></i> }
+                                    else { <span>@item.StarterValue</span> }
                                 </td>
                                 <td class="plan-value highlight-col">
-                                    @if (item.Pro is bool proBool)
-                                    {
-                                        if (proBool)
-                                        { <i class="fas fa-check text-success"></i> }
-                                        else
-                                        { <i class="fas fa-times text-muted"></i> }
-                                    }
-                                    else
-                                    { <span>@item.Pro</span> }
+                                    @if (item.ProValue == "true") { <i class="fas fa-check text-success"></i> }
+                                    else if (item.ProValue == "false") { <i class="fas fa-times text-muted"></i> }
+                                    else { <span>@item.ProValue</span> }
                                 </td>
                                 <td class="plan-value">
-                                    @if (item.Enterprise is bool entBool)
-                                    {
-                                        if (entBool)
-                                        { <i class="fas fa-check text-success"></i> }
-                                        else
-                                        { <i class="fas fa-times text-muted"></i> }
-                                    }
-                                    else
-                                    { <span>@item.Enterprise</span> }
+                                    @if (item.EnterpriseValue == "true") { <i class="fas fa-check text-success"></i> }
+                                    else if (item.EnterpriseValue == "false") { <i class="fas fa-times text-muted"></i> }
+                                    else { <span>@item.EnterpriseValue</span> }
                                 </td>
                             </tr>
                         }
@@ -178,7 +160,7 @@
                 </div>
             </div>
             <div class="faq-content-col">
-                @foreach (var faq in ViewBag.FAQs as List<dynamic>)
+                @foreach (var faq in ViewBag.FAQs)
                 {
                     <div class="pricing-faq-item">
                         <button class="pricing-faq-question" type="button">

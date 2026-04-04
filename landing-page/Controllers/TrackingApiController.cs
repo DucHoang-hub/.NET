@@ -1,18 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using FrestLandingPage.Data;
 
 namespace FrestLandingPage.Controllers
 {
     /// <summary>
     /// Tracking API Controller - trả về tọa độ xe theo thời gian thực (giả lập).
-    /// [PRODUCTION] Thay thế logic bên dưới bằng:
-    ///   - Đọc tọa độ từ database (GPS device đẩy lên)
-    ///   - Hoặc forward từ WebSocket hub (SignalR)
     /// </summary>
     [Route("api/tracking")]
     [ApiController]
     public class TrackingApiController : ControllerBase
     {
-        // In-memory simulation store (thay bằng DB/cache trong production)
+        // In-memory simulation store (stays in-memory for real-time simulation)
         private static readonly Dictionary<string, VehiclePosition> _positions = new()
         {
             ["VN-342808"] = new VehiclePosition { Lat = 21.0285, Lng = 105.8542, Speed = 52, Status = "on-route" },
@@ -25,17 +24,12 @@ namespace FrestLandingPage.Controllers
 
         private static readonly Random _rng = new();
 
-        /// <summary>
-        /// GET /api/tracking/vehicles/{id}/position
-        /// Trả về tọa độ mới nhất của một xe cụ thể.
-        /// </summary>
         [HttpGet("vehicles/{vehicleId}/position")]
         public IActionResult GetPosition(string vehicleId)
         {
             if (!_positions.TryGetValue(vehicleId, out var pos))
                 return NotFound(new { error = $"Vehicle {vehicleId} not found" });
 
-            // [DEMO] Giả lập di chuyển xe đang vận chuyển
             if (pos.Status == "on-route")
             {
                 pos.Lat += (_rng.NextDouble() - 0.48) * 0.008;
@@ -55,10 +49,6 @@ namespace FrestLandingPage.Controllers
             });
         }
 
-        /// <summary>
-        /// GET /api/tracking/vehicles
-        /// Trả về tọa độ tất cả xe (batch update cho dashboard).
-        /// </summary>
         [HttpGet("vehicles")]
         public IActionResult GetAllPositions()
         {
