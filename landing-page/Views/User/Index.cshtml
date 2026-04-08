@@ -1,0 +1,258 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "User List";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user-list.css" asp-append-version="true" />
+}
+
+<!-- Stats Cards -->
+<div class="user-stats-row" id="userStatsRow">
+    <div class="user-stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Session</span>
+            <h3 class="stat-value" id="statTotal">0</h3>
+            <span class="stat-sub">Total Users</span>
+        </div>
+        <div class="stat-icon icon-primary">
+            <i class="fas fa-user"></i>
+        </div>
+    </div>
+    <div class="user-stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Active Users</span>
+            <h3 class="stat-value" id="statActive">0</h3>
+            <span class="stat-sub">Last week analytics</span>
+        </div>
+        <div class="stat-icon icon-success">
+            <i class="fas fa-user-check"></i>
+        </div>
+    </div>
+    <div class="user-stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Pending Users</span>
+            <h3 class="stat-value" id="statPending">0</h3>
+            <span class="stat-sub">Last week analytics</span>
+        </div>
+        <div class="stat-icon icon-warning">
+            <i class="fas fa-user-clock"></i>
+        </div>
+    </div>
+    <div class="user-stat-card">
+        <div class="stat-info">
+            <span class="stat-label">Inactive Users</span>
+            <h3 class="stat-value" id="statInactive">0</h3>
+            <span class="stat-sub">Last week analytics</span>
+        </div>
+        <div class="stat-icon icon-secondary">
+            <i class="fas fa-user-times"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Search Filter Card -->
+<div class="card user-filter-card">
+    <div class="card-header">
+        <h5>Search Filter</h5>
+    </div>
+    <div class="card-body">
+        <div class="filter-row">
+            <div class="filter-group">
+                <select id="filterRole" class="filter-select">
+                    <option value="">Select Role</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="filterPlan" class="filter-select">
+                    <option value="">Select Plan</option>
+                    <option value="Basic">Basic</option>
+                    <option value="Company">Company</option>
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Team">Team</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="filterStatus" class="filter-select">
+                    <option value="">Select Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Pending">Pending</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User List Table Card -->
+<div class="card user-table-card">
+    <div class="user-table-toolbar">
+        <div class="toolbar-left">
+            <select id="pageSize" class="page-size-select">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <div class="table-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="userSearch" placeholder="Search.." />
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <div class="export-dropdown-wrap">
+                <button class="btn-export" id="btnExport">
+                    <i class="fas fa-upload"></i>
+                    <span>Export</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="export-dropdown" id="exportDropdown" style="display:none;">
+                    <div class="export-item" data-type="csv"><i class="fas fa-file-csv"></i> CSV</div>
+                    <div class="export-item" data-type="excel"><i class="fas fa-file-excel"></i> Excel</div>
+                    <div class="export-item" data-type="pdf"><i class="fas fa-file-pdf"></i> PDF</div>
+                    <div class="export-item" data-type="print"><i class="fas fa-print"></i> Print</div>
+                </div>
+            </div>
+            <button class="btn-add-user" id="btnAddUser">
+                <i class="fas fa-plus"></i>
+                <span>Add New User</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="user-table-wrapper">
+        <table class="user-table" id="userTable">
+            <thead>
+                <tr>
+                    <th class="th-sortable" data-sort="fullName">
+                        USER <i class="fas fa-sort"></i>
+                    </th>
+                    <th class="th-sortable" data-sort="role">
+                        ROLE <i class="fas fa-sort"></i>
+                    </th>
+                    <th class="th-sortable" data-sort="plan">
+                        PLAN <i class="fas fa-sort"></i>
+                    </th>
+                    <th class="th-sortable" data-sort="billing">
+                        BILLING <i class="fas fa-sort"></i>
+                    </th>
+                    <th class="th-sortable" data-sort="status">
+                        STATUS <i class="fas fa-sort"></i>
+                    </th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                <!-- Rendered by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="user-table-footer">
+        <div class="pagination-info" id="paginationInfo">
+            Showing 0 to 0 of 0 entries
+        </div>
+        <div class="pagination-controls" id="paginationControls">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Add User Offcanvas -->
+<div class="offcanvas-overlay" id="offcanvasOverlay"></div>
+<div class="offcanvas-panel" id="addUserPanel">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasTitle">Add User</h5>
+        <button class="offcanvas-close" id="btnCloseOffcanvas">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="addUserForm">
+            <input type="hidden" id="editUserId" value="" />
+            <div class="form-group">
+                <label for="inputFullName">FULL NAME</label>
+                <input type="text" id="inputFullName" placeholder="John Doe" required />
+            </div>
+            <div class="form-group">
+                <label for="inputEmail">EMAIL</label>
+                <input type="email" id="inputEmail" placeholder="john.doe@example.com" required />
+            </div>
+            <div class="form-group">
+                <label for="inputPhone">CONTACT</label>
+                <input type="text" id="inputPhone" placeholder="+1 (609) 988-44-11" />
+            </div>
+            <div class="form-group">
+                <label for="inputCompany">COMPANY</label>
+                <input type="text" id="inputCompany" placeholder="Web Developer" />
+            </div>
+            <div class="form-group">
+                <label for="inputCountry">COUNTRY</label>
+                <select id="inputCountry">
+                    <option value="">Select Country</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Germany">Germany</option>
+                    <option value="France">France</option>
+                    <option value="Japan">Japan</option>
+                    <option value="South Korea">South Korea</option>
+                    <option value="Vietnam">Vietnam</option>
+                    <option value="India">India</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="Switzerland">Switzerland</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="inputRole">USER ROLE</label>
+                <select id="inputRole">
+                    <option value="">Select Role</option>
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="inputPlan">SELECT PLAN</label>
+                <select id="inputPlan">
+                    <option value="Basic">Basic</option>
+                    <option value="Company">Company</option>
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Team">Team</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-submit" id="btnSubmitUser">Submit</button>
+                <button type="button" class="btn-cancel" id="btnCancelUser">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="delete-modal-overlay" id="deleteModalOverlay" style="display:none;">
+    <div class="delete-modal">
+        <div class="delete-modal-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h5>Are you sure?</h5>
+        <p>You won't be able to revert this!</p>
+        <div class="delete-modal-actions">
+            <button class="btn-confirm-delete" id="btnConfirmDelete">Yes, delete it!</button>
+            <button class="btn-cancel-delete" id="btnCancelDelete">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="user-toast" id="userToast">
+    <div class="user-toast-content">
+        <i class="fas fa-check-circle"></i>
+        <span id="userToastMessage">Action completed</span>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/user-list.js" asp-append-version="true"></script>
+}

@@ -1,48 +1,33 @@
 /* ============================================
    SHOP PAGE - JAVASCRIPT FUNCTIONALITY
+   Optimized: All data via REST API calls
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
 
     // ========================================
-    // DATA & STATE
+    // API CONFIG
     // ========================================
-    let products = [];
-    try {
-        products = JSON.parse(JSON.stringify(serverProducts)).map(p => ({
-            id: p.Id || p.id,
-            code: p.Code || p.code || '',
-            name: p.Name || p.name || '',
-            description: p.Description || p.description || '',
-            category: p.Category || p.category || '',
-            image: p.Image || p.image || '📦',
-            price: p.Price || p.price || 0,
-            stock: p.Stock || p.stock || 0,
-            sku: p.SKU || p.sku || p.Sku || 0,
-            qty: p.Qty || p.qty || 0,
-            status: p.Status || p.status || 'Active',
-            material: p.Material || p.material || '',
-            dimensions: p.Dimensions || p.dimensions || '',
-            color: p.Color || p.color || '',
-            rating: p.Rating || p.rating || 0,
-            createdDate: p.CreatedDate || p.createdDate || new Date().toISOString()
-        }));
-    } catch (e) {
-        console.error('Error parsing products:', e);
-    }
+    const API_BASE = '/api/v1/products';
 
+    // ========================================
+    // STATE
+    // ========================================
+    let products = [];     // Current page products from API
     let state = {
         currentPage: 1,
         itemsPerPage: 15,
-        sortField: null,
-        sortDirection: 'asc',
+        totalCount: 0,
+        totalPages: 0,
+        sortField: 'createdAt',
+        sortDirection: 'desc',
         searchQuery: '',
         filterStatus: '',
         filterCategory: '',
         filterStock: '',
         selectedIds: new Set(),
         visibleColumns: new Set(['code', 'product', 'category', 'stock', 'sku', 'price', 'qty', 'status']),
-        nextId: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1
+        isLoading: false
     };
 
     // ========================================
@@ -68,19 +53,128 @@ document.addEventListener('DOMContentLoaded', function () {
     const shortcutsModal = document.getElementById('shortcutsModal');
 
     // ========================================
+    // API HELPER
+    // ========================================
+    async function apiCall(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                ...options
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || errorData.message || `HTTP ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('API Error:', error);
+            throw error;
+        }
+    }
+
+    // ========================================
+    // FETCH PRODUCTS FROM API
+    // ========================================
+    async function fetchProducts() {
+        if (state.isLoading) return;
+        state.isLoading = true;
+        showLoadingState();
+
+        try {
+            // Build query params
+            const params = new URLSearchParams({
+                page: state.currentPage,
+                pageSize: state.itemsPerPage,
+                sortBy: state.sortField || 'createdAt',
+                sortDir: state.sortDirection
+            });
+
+            if (state.searchQuery) params.set('search', state.searchQuery);
+            if (state.filterStatus) params.set('status', state.filterStatus);
+
+            const response = await apiCall(`${API_BASE}?${params.toString()}`);
+
+            // Map API response to local format
+            products = (response.data || []).map(p => ({
+                id: p.id,
+                code: p.code || '',
+                name: p.name || '',
+                description: p.description || '',
+                category: p.category || 'Uncategorized',
+                categoryId: p.categoryId,
+                image: p.image || '',
+                price: p.price || 0,
+                stock: p.stock || 0,
+                sku: p.sku || '',
+                qty: p.qty || 0,
+                status: p.status || 'Publish',
+                material: p.material || '',
+                dimensions: p.dimensions || '',
+                color: p.color || '',
+                rating: p.rating || 0,
+                createdAt: p.createdAt || new Date().toISOString()
+            }));
+
+            // Update pagination state from server
+            if (response.pagination) {
+                state.totalCount = response.pagination.totalCount;
+                state.totalPages = response.pagination.totalPages;
+                state.currentPage = response.pagination.currentPage;
+            }
+
+            // Apply client-side filters that API doesn't support
+            let displayProducts = [...products];
+
+            // Category filter (client-side since API uses categoryId)
+            if (state.filterCategory) {
+                displayProducts = displayProducts.filter(p => p.category === state.filterCategory);
+            }
+
+            // Stock filter (client-side)
+            if (state.filterStock) {
+                if (state.filterStock === 'instock') displayProducts = displayProducts.filter(p => p.stock > 20);
+                else if (state.filterStock === 'low') displayProducts = displayProducts.filter(p => p.stock > 0 && p.stock <= 20);
+                else if (state.filterStock === 'outofstock') displayProducts = displayProducts.filter(p => p.stock === 0);
+            }
+
+            renderTable(displayProducts);
+        } catch (error) {
+            showToast('Không thể tải dữ liệu sản phẩm: ' + error.message, 'danger');
+            renderEmptyState();
+        } finally {
+            state.isLoading = false;
+        }
+    }
+
+    // ========================================
+    // LOADING STATE
+    // ========================================
+    function showLoadingState() {
+        tableBody.innerHTML = `
+            <tr><td colspan="14" class="empty-state">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:var(--primary,#7367f0);"></i>
+                    <p style="margin-top:0.5rem; color:#a3a4cc;">Đang tải dữ liệu...</p>
+                </div>
+            </td></tr>`;
+    }
+
+    function renderEmptyState() {
+        tableBody.innerHTML = `<tr><td colspan="14" class="empty-state"><i class="fas fa-box-open"></i><p>Không tìm thấy sản phẩm</p></td></tr>`;
+        showingInfo.textContent = 'No entries found';
+        paginationEl.innerHTML = '';
+    }
+
+    // ========================================
     // HELPER FUNCTIONS
     // ========================================
     function getCategoryClass(category) {
         const map = {
-            'Sofa': 'cat-sofa',
-            'Table': 'cat-table',
-            'Bed': 'cat-bed',
-            'Chair': 'cat-chair',
-            'Shelf': 'cat-shelf',
-            'Cabinet': 'cat-cabinet',
-            'Desk': 'cat-desk',
-            'Lighting': 'cat-lighting',
-            'Decor': 'cat-decor'
+            'Sofa': 'cat-sofa', 'Table': 'cat-table', 'Bed': 'cat-bed',
+            'Chair': 'cat-chair', 'Shelf': 'cat-shelf', 'Cabinet': 'cat-cabinet',
+            'Desk': 'cat-desk', 'Lighting': 'cat-lighting', 'Decor': 'cat-decor'
         };
         return map[category] || 'cat-sofa';
     }
@@ -99,12 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getStatusClass(status) {
-        const map = {
-            'Publish': 'status-publish',
-            'Inactive': 'status-inactive',
-            'Scheduled': 'status-scheduled'
-        };
-        return map[status] || 'status-publish';
+        return { 'Publish': 'status-publish', 'Inactive': 'status-inactive', 'Scheduled': 'status-scheduled' }[status] || 'status-publish';
     }
 
     function formatPrice(price) {
@@ -122,12 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
-        const icons = {
-            success: 'fas fa-check-circle',
-            warning: 'fas fa-exclamation-triangle',
-            danger: 'fas fa-times-circle',
-            info: 'fas fa-info-circle'
-        };
+        const icons = { success: 'fas fa-check-circle', warning: 'fas fa-exclamation-triangle', danger: 'fas fa-times-circle', info: 'fas fa-info-circle' };
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
         toast.innerHTML = `<i class="${icons[type] || icons.info}"></i> <span>${message}</span>`;
@@ -139,77 +223,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ========================================
-    // FILTERING & SORTING
-    // ========================================
-    function getFilteredProducts() {
-        let filtered = [...products];
-
-        // Search
-        if (state.searchQuery) {
-            const q = state.searchQuery.toLowerCase();
-            filtered = filtered.filter(p =>
-                p.name.toLowerCase().includes(q) ||
-                p.description.toLowerCase().includes(q) ||
-                p.code.toLowerCase().includes(q) ||
-                p.category.toLowerCase().includes(q) ||
-                p.material.toLowerCase().includes(q) ||
-                p.color.toLowerCase().includes(q) ||
-                String(p.sku).includes(q)
-            );
-        }
-
-        // Status filter
-        if (state.filterStatus) {
-            filtered = filtered.filter(p => p.status === state.filterStatus);
-        }
-
-        // Category filter
-        if (state.filterCategory) {
-            filtered = filtered.filter(p => p.category === state.filterCategory);
-        }
-
-        // Stock filter
-        if (state.filterStock) {
-            if (state.filterStock === 'instock') filtered = filtered.filter(p => p.stock > 20);
-            else if (state.filterStock === 'low') filtered = filtered.filter(p => p.stock > 0 && p.stock <= 20);
-            else if (state.filterStock === 'outofstock') filtered = filtered.filter(p => p.stock === 0);
-        }
-
-        // Sort
-        if (state.sortField) {
-            filtered.sort((a, b) => {
-                let aVal = a[state.sortField];
-                let bVal = b[state.sortField];
-                if (typeof aVal === 'string') aVal = aVal.toLowerCase();
-                if (typeof bVal === 'string') bVal = bVal.toLowerCase();
-                if (aVal < bVal) return state.sortDirection === 'asc' ? -1 : 1;
-                if (aVal > bVal) return state.sortDirection === 'asc' ? 1 : -1;
-                return 0;
-            });
-        }
-
-        return filtered;
-    }
-
-    // ========================================
     // RENDER TABLE
     // ========================================
-    function renderTable() {
-        const filtered = getFilteredProducts();
-        const totalItems = filtered.length;
-        const totalPages = Math.ceil(totalItems / state.itemsPerPage);
-        if (state.currentPage > totalPages) state.currentPage = Math.max(1, totalPages);
-
-        const startIndex = (state.currentPage - 1) * state.itemsPerPage;
-        const endIndex = Math.min(startIndex + state.itemsPerPage, totalItems);
-        const pageItems = filtered.slice(startIndex, endIndex);
+    function renderTable(displayProducts) {
+        const items = displayProducts || products;
+        const totalItems = state.totalCount;
 
         // Build table rows
         let html = '';
-        if (pageItems.length === 0) {
-            html = `<tr><td colspan="14" class="empty-state"><i class="fas fa-box-open"></i><p>No products found</p></td></tr>`;
+        if (items.length === 0) {
+            html = `<tr><td colspan="14" class="empty-state"><i class="fas fa-box-open"></i><p>Không tìm thấy sản phẩm</p></td></tr>`;
         } else {
-            pageItems.forEach(p => {
+            items.forEach(p => {
                 const isSelected = state.selectedIds.has(p.id);
                 html += `
                 <tr class="${isSelected ? 'selected' : ''}" data-id="${p.id}">
@@ -240,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </td>
                     <td class="col-sku" data-column="sku">${p.sku}</td>
                     <td class="col-price" data-column="price">${formatPrice(p.price)}</td>
-                    <td class="col-qty" data-column="qty">${p.qty.toLocaleString()}</td>
+                    <td class="col-qty" data-column="qty">${Number(p.qty).toLocaleString()}</td>
                     <td class="col-status" data-column="status">
                         <span class="status-badge ${getStatusClass(p.status)}">${p.status}</span>
                     </td>
@@ -261,29 +286,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         tableBody.innerHTML = html;
-
-        // Update column visibility
         updateColumnVisibility();
 
         // Update showing info
         if (totalItems === 0) {
             showingInfo.textContent = 'No entries found';
         } else {
-            showingInfo.textContent = `Displaying ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
+            const startIdx = (state.currentPage - 1) * state.itemsPerPage + 1;
+            const endIdx = Math.min(state.currentPage * state.itemsPerPage, totalItems);
+            showingInfo.textContent = `Displaying ${startIdx} to ${endIdx} of ${totalItems} entries`;
         }
 
-        // Render pagination
-        renderPagination(totalPages);
-
-        // Update bulk actions
+        renderPagination(state.totalPages);
         updateBulkActions();
 
         // Update check all
-        const pageIds = pageItems.map(p => p.id);
-        const allChecked = pageIds.length > 0 && pageIds.every(id => state.selectedIds.has(id));
-        checkAll.checked = allChecked;
+        const pageIds = items.map(p => p.id);
+        checkAll.checked = pageIds.length > 0 && pageIds.every(id => state.selectedIds.has(id));
 
-        // Bind row events
         bindRowEvents();
     }
 
@@ -317,12 +337,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         paginationEl.innerHTML = html;
 
-        // Bind pagination events
         paginationEl.querySelectorAll('.page-btn').forEach(btn => {
             btn.addEventListener('click', function () {
                 if (!this.disabled) {
                     state.currentPage = parseInt(this.dataset.page);
-                    renderTable();
+                    fetchProducts();
                 }
             });
         });
@@ -357,11 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 this.closest('tr').classList.toggle('selected', this.checked);
                 updateBulkActions();
 
-                const filtered = getFilteredProducts();
-                const startIndex = (state.currentPage - 1) * state.itemsPerPage;
-                const endIndex = Math.min(startIndex + state.itemsPerPage, filtered.length);
-                const pageItems = filtered.slice(startIndex, endIndex);
-                const pageIds = pageItems.map(p => p.id);
+                const pageIds = products.map(p => p.id);
                 checkAll.checked = pageIds.every(id => state.selectedIds.has(id));
             });
         });
@@ -369,32 +384,28 @@ document.addEventListener('DOMContentLoaded', function () {
         // View
         document.querySelectorAll('.btn-view').forEach(btn => {
             btn.addEventListener('click', function () {
-                const id = parseInt(this.dataset.id);
-                openDetailModal(id);
+                openDetailModal(parseInt(this.dataset.id));
             });
         });
 
         // Edit
         document.querySelectorAll('.btn-edit').forEach(btn => {
             btn.addEventListener('click', function () {
-                const id = parseInt(this.dataset.id);
-                openEditModal(id);
+                openEditModal(parseInt(this.dataset.id));
             });
         });
 
         // Clone
         document.querySelectorAll('.btn-clone').forEach(btn => {
             btn.addEventListener('click', function () {
-                const id = parseInt(this.dataset.id);
-                cloneProduct(id);
+                cloneProduct(parseInt(this.dataset.id));
             });
         });
 
         // Delete
         document.querySelectorAll('.btn-delete').forEach(btn => {
             btn.addEventListener('click', function () {
-                const id = parseInt(this.dataset.id);
-                deleteProduct(id);
+                deleteProduct(parseInt(this.dataset.id));
             });
         });
     }
@@ -410,11 +421,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ========================================
-    // DETAIL MODAL
+    // DETAIL MODAL (via API)
     // ========================================
-    function openDetailModal(id) {
-        const product = products.find(p => p.id === id);
-        if (!product) return;
+    async function openDetailModal(id) {
+        // First try local cache, then fetch from API
+        let product = products.find(p => p.id === id);
+
+        if (!product) {
+            try {
+                const response = await apiCall(`${API_BASE}/${id}`);
+                const p = response.data;
+                product = {
+                    id: p.id, code: p.code, name: p.name, description: p.description,
+                    category: p.category?.name || 'Uncategorized', image: p.image,
+                    price: p.price, stock: p.stock, sku: p.sku, qty: p.qty,
+                    status: p.status, material: p.material, dimensions: p.dimensions,
+                    color: p.color, rating: p.rating
+                };
+            } catch (error) {
+                showToast('Không thể tải chi tiết sản phẩm', 'danger');
+                return;
+            }
+        }
 
         const body = document.getElementById('detailModalBody');
         body.innerHTML = `
@@ -448,7 +476,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Quantity Sold</span>
-                    <span class="detail-value">${product.qty.toLocaleString()}</span>
+                    <span class="detail-value">${Number(product.qty).toLocaleString()}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Status</span>
@@ -502,190 +530,271 @@ document.addEventListener('DOMContentLoaded', function () {
             titleEl.innerHTML = '<i class="fas fa-plus-circle"></i> Add New Product';
             document.getElementById('editForm').reset();
             document.getElementById('editId').value = '';
-            document.getElementById('editCode').value = 'FRN-' + String(state.nextId).padStart(3, '0');
         }
 
         editModal.classList.add('show');
     }
 
-    function saveProduct() {
+    // ========================================
+    // SAVE PRODUCT (CREATE / UPDATE via API)
+    // ========================================
+    async function saveProduct() {
         const id = document.getElementById('editId').value;
+        const name = document.getElementById('editName').value.trim();
+
+        if (!name) {
+            showToast('Tên sản phẩm là bắt buộc!', 'warning');
+            return;
+        }
+
+        // Map category name to categoryId
+        const categoryName = document.getElementById('editCategory').value;
+        const categoryMap = {
+            'Sofa': 1, 'Table': 2, 'Bed': 3, 'Chair': 4, 'Shelf': 5,
+            'Cabinet': 6, 'Desk': 7, 'Lighting': 8, 'Decor': 9
+        };
+
         const productData = {
             code: document.getElementById('editCode').value.trim(),
-            name: document.getElementById('editName').value.trim(),
+            name: name,
             description: document.getElementById('editDescription').value.trim(),
-            category: document.getElementById('editCategory').value,
+            categoryId: categoryMap[categoryName] || null,
             price: parseFloat(document.getElementById('editPrice').value) || 0,
             stock: parseInt(document.getElementById('editStock').value) || 0,
-            sku: parseInt(document.getElementById('editSKU').value) || 0,
+            sku: document.getElementById('editSKU').value.toString().trim(),
             qty: parseInt(document.getElementById('editQty').value) || 0,
             status: document.getElementById('editStatus').value,
             material: document.getElementById('editMaterial').value.trim(),
             dimensions: document.getElementById('editDimensions').value.trim(),
-            color: document.getElementById('editColor').value.trim()
+            color: document.getElementById('editColor').value.trim(),
+            rating: 0
         };
 
-        if (!productData.name) {
-            showToast('Product name is required!', 'warning');
-            return;
-        }
+        // Show loading on save button
+        const saveBtn = document.getElementById('saveEditBtn');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
+        saveBtn.disabled = true;
 
-        if (id) {
-            // Update existing
-            const idx = products.findIndex(p => p.id === parseInt(id));
-            if (idx !== -1) {
-                Object.assign(products[idx], productData);
-                showToast(`Product "${productData.name}" updated successfully!`, 'success');
+        try {
+            if (id) {
+                // UPDATE via PUT API
+                await apiCall(`${API_BASE}/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(productData)
+                });
+                showToast(`Sản phẩm "${name}" đã được cập nhật!`, 'success');
+            } else {
+                // CREATE via POST API
+                await apiCall(API_BASE, {
+                    method: 'POST',
+                    body: JSON.stringify(productData)
+                });
+                showToast(`Sản phẩm "${name}" đã được thêm mới!`, 'success');
             }
-        } else {
-            // Add new
-            const newProduct = {
-                ...productData,
-                id: state.nextId++,
-                image: '',
-                rating: 0,
-                createdDate: new Date().toISOString()
-            };
-            products.push(newProduct);
-            showToast(`Product "${productData.name}" added successfully!`, 'success');
-        }
 
-        closeModal(editModal);
-        renderTable();
+            closeModal(editModal);
+            await fetchProducts(); // Reload data from API
+        } catch (error) {
+            showToast('Lỗi khi lưu sản phẩm: ' + error.message, 'danger');
+        } finally {
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        }
     }
 
     // ========================================
-    // CLONE PRODUCT
+    // CLONE PRODUCT (via API)
     // ========================================
-    function cloneProduct(id) {
+    async function cloneProduct(id) {
         const product = products.find(p => p.id === id);
         if (!product) return;
 
-        const clone = {
-            ...product,
-            id: state.nextId++,
-            code: 'FRN-' + String(state.nextId - 1).padStart(3, '0'),
-            name: product.name + ' (Copy)'
+        const categoryMap = {
+            'Sofa': 1, 'Table': 2, 'Bed': 3, 'Chair': 4, 'Shelf': 5,
+            'Cabinet': 6, 'Desk': 7, 'Lighting': 8, 'Decor': 9
         };
-        products.push(clone);
-        showToast(`Product "${product.name}" cloned successfully!`, 'success');
-        renderTable();
+
+        try {
+            const cloneData = {
+                code: product.code + '-C',
+                name: product.name + ' (Copy)',
+                description: product.description,
+                categoryId: product.categoryId || categoryMap[product.category] || null,
+                image: product.image,
+                price: product.price,
+                stock: product.stock,
+                sku: product.sku + '-C',
+                qty: product.qty,
+                status: product.status,
+                material: product.material,
+                dimensions: product.dimensions,
+                color: product.color,
+                rating: product.rating
+            };
+
+            await apiCall(API_BASE, {
+                method: 'POST',
+                body: JSON.stringify(cloneData)
+            });
+
+            showToast(`Sản phẩm "${product.name}" đã được nhân bản!`, 'success');
+            await fetchProducts();
+        } catch (error) {
+            showToast('Lỗi khi nhân bản sản phẩm: ' + error.message, 'danger');
+        }
     }
 
-    function cloneSelectedProducts() {
+    async function cloneSelectedProducts() {
         if (state.selectedIds.size === 0) return;
 
         const ids = Array.from(state.selectedIds);
-        let count = 0;
-        ids.forEach(id => {
-            const product = products.find(p => p.id === id);
-            if (product) {
-                const clone = {
-                    ...product,
-                    id: state.nextId++,
-                    code: 'FRN-' + String(state.nextId - 1).padStart(3, '0'),
-                    name: product.name + ' (Copy)'
-                };
-                products.push(clone);
-                count++;
-            }
-        });
+        let successCount = 0;
+
+        for (const id of ids) {
+            try {
+                await cloneProduct(id);
+                successCount++;
+            } catch (e) { /* continue */ }
+        }
 
         state.selectedIds.clear();
-        showToast(`${count} product(s) cloned successfully!`, 'success');
-        renderTable();
+        if (successCount > 0) {
+            showToast(`${successCount} sản phẩm đã được nhân bản!`, 'success');
+        }
+        await fetchProducts();
     }
 
     // ========================================
-    // DELETE PRODUCT
+    // DELETE PRODUCT (via API)
     // ========================================
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
         const product = products.find(p => p.id === id);
         if (!product) return;
 
-        if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
-            products = products.filter(p => p.id !== id);
+        if (!confirm(`Bạn có chắc muốn xóa "${product.name}"?`)) return;
+
+        try {
+            await apiCall(`${API_BASE}/${id}`, { method: 'DELETE' });
             state.selectedIds.delete(id);
-            showToast(`Product "${product.name}" deleted!`, 'danger');
-            renderTable();
+            showToast(`Sản phẩm "${product.name}" đã được xóa!`, 'danger');
+            await fetchProducts();
+        } catch (error) {
+            showToast('Lỗi khi xóa sản phẩm: ' + error.message, 'danger');
         }
     }
 
-    function deleteSelectedProducts() {
+    async function deleteSelectedProducts() {
         if (state.selectedIds.size === 0) return;
 
-        if (confirm(`Are you sure you want to delete ${state.selectedIds.size} product(s)?`)) {
-            const count = state.selectedIds.size;
-            products = products.filter(p => !state.selectedIds.has(p.id));
-            state.selectedIds.clear();
-            showToast(`${count} product(s) deleted!`, 'danger');
-            renderTable();
+        if (!confirm(`Bạn có chắc muốn xóa ${state.selectedIds.size} sản phẩm?`)) return;
+
+        const ids = Array.from(state.selectedIds);
+        let successCount = 0;
+
+        for (const id of ids) {
+            try {
+                await apiCall(`${API_BASE}/${id}`, { method: 'DELETE' });
+                successCount++;
+            } catch (e) { /* continue */ }
         }
+
+        state.selectedIds.clear();
+        showToast(`${successCount} sản phẩm đã được xóa!`, 'danger');
+        await fetchProducts();
     }
 
     // ========================================
-    // EXPORT
+    // EXPORT (fetch all for export)
     // ========================================
-    function exportData(format) {
-        const filtered = getFilteredProducts();
-        let content, filename, mimeType;
+    async function exportData(format) {
+        showToast('Đang chuẩn bị dữ liệu xuất...', 'info');
 
-        switch (format) {
-            case 'json':
-                content = JSON.stringify(filtered, null, 2);
-                filename = 'products.json';
-                mimeType = 'application/json';
-                break;
+        try {
+            // Fetch all products for export (larger page size)
+            const params = new URLSearchParams({
+                page: 1,
+                pageSize: 10000,
+                sortBy: state.sortField || 'createdAt',
+                sortDir: state.sortDirection
+            });
+            if (state.searchQuery) params.set('search', state.searchQuery);
+            if (state.filterStatus) params.set('status', state.filterStatus);
 
-            case 'csv':
-            case 'excel':
-                const headers = ['Code', 'Name', 'Description', 'Category', 'Price', 'Stock', 'SKU', 'QTY', 'Status', 'Material', 'Dimensions', 'Color', 'Rating'];
-                let csv = headers.join(',') + '\n';
-                filtered.forEach(p => {
-                    csv += [
-                        `"${p.code}"`, `"${p.name}"`, `"${p.description}"`, `"${p.category}"`,
-                        p.price, p.stock, p.sku, p.qty, `"${p.status}"`,
-                        `"${p.material}"`, `"${p.dimensions}"`, `"${p.color}"`, p.rating
-                    ].join(',') + '\n';
-                });
-                content = csv;
-                filename = format === 'excel' ? 'products.xlsx' : 'products.csv';
-                mimeType = 'text/csv';
-                break;
+            const response = await apiCall(`${API_BASE}?${params.toString()}`);
+            let filtered = response.data || [];
 
-            case 'xml':
-                let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<Products>\n';
-                filtered.forEach(p => {
-                    xml += '  <Product>\n';
-                    Object.keys(p).forEach(key => {
-                        xml += `    <${key}>${p[key]}</${key}>\n`;
+            // Apply client-side filters
+            if (state.filterCategory) {
+                filtered = filtered.filter(p => p.category === state.filterCategory);
+            }
+            if (state.filterStock) {
+                if (state.filterStock === 'instock') filtered = filtered.filter(p => p.stock > 20);
+                else if (state.filterStock === 'low') filtered = filtered.filter(p => p.stock > 0 && p.stock <= 20);
+                else if (state.filterStock === 'outofstock') filtered = filtered.filter(p => p.stock === 0);
+            }
+
+            let content, filename, mimeType;
+
+            switch (format) {
+                case 'json':
+                    content = JSON.stringify(filtered, null, 2);
+                    filename = 'products.json';
+                    mimeType = 'application/json';
+                    break;
+
+                case 'csv':
+                case 'excel':
+                    const headers = ['Code', 'Name', 'Description', 'Category', 'Price', 'Stock', 'SKU', 'QTY', 'Status', 'Material', 'Dimensions', 'Color', 'Rating'];
+                    let csv = headers.join(',') + '\n';
+                    filtered.forEach(p => {
+                        csv += [
+                            `"${p.code}"`, `"${p.name}"`, `"${p.description || ''}"`, `"${p.category || ''}"`,
+                            p.price, p.stock, `"${p.sku}"`, p.qty, `"${p.status}"`,
+                            `"${p.material || ''}"`, `"${p.dimensions || ''}"`, `"${p.color || ''}"`, p.rating
+                        ].join(',') + '\n';
                     });
-                    xml += '  </Product>\n';
-                });
-                xml += '</Products>';
-                content = xml;
-                filename = 'products.xml';
-                mimeType = 'application/xml';
-                break;
+                    content = csv;
+                    filename = format === 'excel' ? 'products.xlsx' : 'products.csv';
+                    mimeType = 'text/csv';
+                    break;
 
-            case 'pdf':
-                showToast('PDF export requires a server-side library. Data copied to clipboard instead.', 'info');
-                navigator.clipboard.writeText(JSON.stringify(filtered, null, 2));
-                return;
+                case 'xml':
+                    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<Products>\n';
+                    filtered.forEach(p => {
+                        xml += '  <Product>\n';
+                        Object.keys(p).forEach(key => {
+                            xml += `    <${key}>${p[key]}</${key}>\n`;
+                        });
+                        xml += '  </Product>\n';
+                    });
+                    xml += '</Products>';
+                    content = xml;
+                    filename = 'products.xml';
+                    mimeType = 'application/xml';
+                    break;
 
-            default:
-                return;
+                case 'pdf':
+                    showToast('Xuất PDF cần thư viện server-side. Dữ liệu đã được sao chép vào clipboard.', 'info');
+                    navigator.clipboard.writeText(JSON.stringify(filtered, null, 2));
+                    return;
+
+                default:
+                    return;
+            }
+
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showToast(`Dữ liệu đã xuất thành ${filename}!`, 'success');
+        } catch (error) {
+            showToast('Lỗi khi xuất dữ liệu: ' + error.message, 'danger');
         }
-
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-
-        showToast(`Data exported as ${filename}!`, 'success');
     }
 
     // ========================================
@@ -719,64 +828,65 @@ document.addEventListener('DOMContentLoaded', function () {
     // EVENT LISTENERS
     // ========================================
 
-    // Search
+    // Search (debounced API call)
     let searchTimeout;
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => {
             state.searchQuery = this.value.trim();
             state.currentPage = 1;
-            renderTable();
-        }, 300);
+            fetchProducts();
+        }, 400);
     });
 
     // Filters
     filterStatus.addEventListener('change', function () {
         state.filterStatus = this.value;
         state.currentPage = 1;
-        renderTable();
+        fetchProducts();
     });
 
     filterCategory.addEventListener('change', function () {
         state.filterCategory = this.value;
         state.currentPage = 1;
-        renderTable();
+        fetchProducts();
     });
 
     filterStock.addEventListener('change', function () {
         state.filterStock = this.value;
         state.currentPage = 1;
-        renderTable();
+        fetchProducts();
     });
 
     // Items per page
     itemsPerPage.addEventListener('change', function () {
         state.itemsPerPage = parseInt(this.value);
         state.currentPage = 1;
-        renderTable();
+        fetchProducts();
     });
 
     // Check all
     checkAll.addEventListener('change', function () {
-        const filtered = getFilteredProducts();
-        const startIndex = (state.currentPage - 1) * state.itemsPerPage;
-        const endIndex = Math.min(startIndex + state.itemsPerPage, filtered.length);
-        const pageItems = filtered.slice(startIndex, endIndex);
-
-        pageItems.forEach(p => {
+        products.forEach(p => {
             if (this.checked) {
                 state.selectedIds.add(p.id);
             } else {
                 state.selectedIds.delete(p.id);
             }
         });
-        renderTable();
+        renderTable(products);
     });
 
     // Sort columns
     document.querySelectorAll('.sortable').forEach(th => {
         th.addEventListener('click', function () {
-            const field = this.dataset.sort;
+            const fieldMap = {
+                'code': 'code', 'name': 'name', 'category': 'category',
+                'sku': 'sku', 'price': 'price', 'qty': 'qty',
+                'status': 'status'
+            };
+            const field = fieldMap[this.dataset.sort] || this.dataset.sort;
+
             if (state.sortField === field) {
                 state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
             } else {
@@ -787,7 +897,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('.sortable').forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
             this.classList.add(state.sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
 
-            renderTable();
+            fetchProducts();
         });
     });
 
@@ -800,7 +910,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('btnBulkDelete').addEventListener('click', deleteSelectedProducts);
     document.getElementById('btnDeselectAll').addEventListener('click', function () {
         state.selectedIds.clear();
-        renderTable();
+        renderTable(products);
     });
 
     // ========================================
@@ -813,7 +923,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (btn && menu) {
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
-                // Close other dropdowns
                 document.querySelectorAll('.dropdown-menu.show').forEach(d => {
                     if (d !== menu) d.classList.remove('show');
                 });
@@ -857,21 +966,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // KEYBOARD SHORTCUTS
     // ========================================
     document.addEventListener('keydown', function (e) {
-        // Alt + N: Add new product
         if (e.altKey && e.key.toLowerCase() === 'n') {
             e.preventDefault();
             window.location.href = '/Shop/AddProduct';
         }
 
-        // Alt + S: Save (when edit modal is open)
         if (e.altKey && e.key.toLowerCase() === 's') {
             e.preventDefault();
-            if (editModal.classList.contains('show')) {
-                saveProduct();
-            }
+            if (editModal.classList.contains('show')) saveProduct();
         }
 
-        // Alt + H: Toggle column visibility dropdown
         if (e.altKey && e.key.toLowerCase() === 'h') {
             e.preventDefault();
             const menu = document.getElementById('columnMenu');
@@ -881,13 +985,11 @@ document.addEventListener('DOMContentLoaded', function () {
             menu.classList.toggle('show');
         }
 
-        // Alt + F: Focus search
         if (e.altKey && e.key.toLowerCase() === 'f') {
             e.preventDefault();
             searchInput.focus();
         }
 
-        // Alt + E: Open export dropdown
         if (e.altKey && e.key.toLowerCase() === 'e') {
             e.preventDefault();
             const menu = document.querySelector('.export-dropdown');
@@ -897,45 +999,34 @@ document.addEventListener('DOMContentLoaded', function () {
             menu.classList.toggle('show');
         }
 
-        // Alt + C: Copy selected
         if (e.altKey && e.key.toLowerCase() === 'c') {
             e.preventDefault();
             if (state.selectedIds.size > 0) {
                 cloneSelectedProducts();
             } else {
-                showToast('No products selected to copy!', 'warning');
+                showToast('Chưa chọn sản phẩm nào để sao chép!', 'warning');
             }
         }
 
-        // Alt + A: Select all on current page
         if (e.altKey && e.key.toLowerCase() === 'a') {
             e.preventDefault();
             checkAll.checked = true;
             checkAll.dispatchEvent(new Event('change'));
         }
 
-        // Alt + D: Deselect all
         if (e.altKey && e.key.toLowerCase() === 'd') {
             e.preventDefault();
             state.selectedIds.clear();
-            renderTable();
+            renderTable(products);
         }
 
-        // Escape: Close modals / deselect
         if (e.key === 'Escape') {
-            if (editModal.classList.contains('show')) {
-                closeModal(editModal);
-            } else if (detailModal.classList.contains('show')) {
-                closeModal(detailModal);
-            } else if (shortcutsModal.classList.contains('show')) {
-                closeModal(shortcutsModal);
-            } else {
-                state.selectedIds.clear();
-                renderTable();
-            }
+            if (editModal.classList.contains('show')) closeModal(editModal);
+            else if (detailModal.classList.contains('show')) closeModal(detailModal);
+            else if (shortcutsModal.classList.contains('show')) closeModal(shortcutsModal);
+            else { state.selectedIds.clear(); renderTable(products); }
         }
 
-        // ? key: Show shortcuts help
         if (e.key === '?' && !e.altKey && !e.ctrlKey) {
             const tag = document.activeElement.tagName.toLowerCase();
             if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
@@ -946,13 +1037,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ========================================
-    // INITIAL RENDER
+    // INITIAL LOAD - FETCH FROM API
     // ========================================
-    renderTable();
+    fetchProducts();
 
-    // Show keyboard shortcuts hint
     setTimeout(() => {
-        showToast('Press <b>?</b> to view keyboard shortcuts', 'info');
+        showToast('Nhấn <b>?</b> để xem phím tắt', 'info');
     }, 1500);
 
 });

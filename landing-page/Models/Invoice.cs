@@ -11,32 +11,57 @@ namespace FrestLandingPage.Models
 
         [Required]
         [StringLength(20)]
-        public string Status { get; set; } = "draft"; // sent, paid, draft, downloaded, past-due, partial
+        public string InvoiceNumber { get; set; } = string.Empty;
+
+        // FK to customer (was: string Client, Role, Avatar, AvatarBg)
+        public int CustomerId { get; set; }
+
+        // FK to order (was: missing)
+        public int? OrderId { get; set; }
+
+        // FK to admin user who created the invoice
+        public int CreatedByUserId { get; set; }
 
         [Required]
-        [StringLength(150)]
-        public string Client { get; set; } = string.Empty;
-
-        [StringLength(100)]
-        public string Role { get; set; } = string.Empty;
-
-        [StringLength(10)]
-        public string Avatar { get; set; } = string.Empty; // Initials e.g. "JS"
-
         [StringLength(20)]
-        public string AvatarBg { get; set; } = "bg-primary";
+        public string Status { get; set; } = "draft"; // draft, sent, paid, partial, overdue, cancelled
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal Total { get; set; }
 
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal PaidAmount { get; set; } = 0;
+
         public DateTime IssuedDate { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Balance { get; set; }
+        public DateTime? DueDate { get; set; }
 
-        [StringLength(10)]
-        public string BalanceStatus { get; set; } = "unpaid"; // "paid" or "unpaid"
+        [Column(TypeName = "nvarchar(max)")]
+        public string? Notes { get; set; }
+
+        public bool IsDeleted { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        // Computed (not stored in DB)
+        [NotMapped]
+        public decimal Balance => Total - PaidAmount;
+
+        [NotMapped]
+        public string BalanceStatus => Balance <= 0 ? "paid" : "unpaid";
+
+        // Navigation
+        [ForeignKey("CustomerId")]
+        public virtual User Customer { get; set; } = null!;
+
+        [ForeignKey("OrderId")]
+        public virtual Order? Order { get; set; }
+
+        [ForeignKey("CreatedByUserId")]
+        public virtual User CreatedByUser { get; set; } = null!;
+
+        public virtual ICollection<InvoiceItem> InvoiceItems { get; set; } = new List<InvoiceItem>();
     }
 }

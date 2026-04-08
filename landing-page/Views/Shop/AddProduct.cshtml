@@ -5,6 +5,42 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/add-product.css" asp-append-version="true" />
+    <style>
+        /* Toast notification */
+        .ap-toast-container { position: fixed; top: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; }
+        .ap-toast {
+            padding: 14px 24px; border-radius: 8px; color: #fff; font-weight: 600;
+            font-size: 0.9rem; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            animation: apToastIn 0.3s ease; display: flex; align-items: center; gap: 10px;
+            min-width: 280px;
+        }
+        .ap-toast-success { background: linear-gradient(135deg, #28c76f, #1ea85a); }
+        .ap-toast-error { background: linear-gradient(135deg, #ea5455, #c73e3f); }
+        .ap-toast-warning { background: linear-gradient(135deg, #ff9f43, #e68a30); }
+        .ap-toast-info { background: linear-gradient(135deg, #00cfe8, #00a8c5); }
+        .ap-toast-out { animation: apToastOut 0.3s ease forwards; }
+        @@keyframes apToastIn { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
+        @@keyframes apToastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(60px); } }
+
+        /* Loading state for buttons */
+        .btn-loading { pointer-events: none; opacity: 0.7; }
+        .btn-loading::after {
+            content: ''; display: inline-block; width: 14px; height: 14px;
+            border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+            border-radius: 50%; animation: btnSpin 0.6s linear infinite; margin-left: 8px;
+            vertical-align: middle;
+        }
+        @@keyframes btnSpin { to { transform: rotate(360deg); } }
+
+        /* Required field indicator */
+        .required::after { content: ' *'; color: #ea5455; }
+
+        /* Image URL preview */
+        .image-url-section { margin-top: 15px; }
+        .image-url-section input { margin-top: 8px; }
+        .image-url-preview { margin-top: 10px; text-align: center; }
+        .image-url-preview img { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid #404656; }
+    </style>
 }
 
 <div class="add-product-container">
@@ -12,12 +48,12 @@
     <div class="page-header">
         <div class="breadcrumb-section">
             <h4>eCommerce / Add Product</h4>
-            <p>Orders placed across your store</p>
+            <p>Create a new product and publish to your store</p>
         </div>
         <div class="header-actions">
-            <button class="btn btn-secondary">Discard</button>
-            <button class="btn btn-info">Save draft</button>
-            <button class="btn btn-primary">Publish product</button>
+            <button class="btn btn-secondary" id="btnDiscard" title="Discard all changes">Discard</button>
+            <button class="btn btn-info" id="btnSaveDraft" title="Save as draft (Inactive)">Save draft</button>
+            <button class="btn btn-primary" id="btnPublish" title="Publish product to store">Publish product</button>
         </div>
     </div>
 
@@ -27,20 +63,20 @@
             <!-- Product Information -->
             <div class="card">
                 <h5 class="card-title">Product information</h5>
-                
+
                 <div class="form-group">
-                    <label class="form-label">Name</label>
-                    <input type="text" class="form-control" placeholder="Product title" />
+                    <label class="form-label required">Name</label>
+                    <input type="text" class="form-control" id="productName" placeholder="Product title" />
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">SKU</label>
-                        <input type="text" class="form-control" placeholder="SKU" />
+                        <input type="text" class="form-control" id="productSKU" placeholder="e.g. 10001" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Barcode</label>
-                        <input type="text" class="form-control" placeholder="0123-4567" />
+                        <label class="form-label required">Product Code</label>
+                        <input type="text" class="form-control" id="productCode" placeholder="e.g. SF-001" />
                     </div>
                 </div>
 
@@ -64,9 +100,7 @@
 
             <!-- Media -->
             <div class="card">
-                <h5 class="card-title">
-                    Media
-                </h5>
+                <h5 class="card-title">Media</h5>
                 <div class="media-uploader" id="mediaUploader" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
                     <i class="fas fa-cloud-upload-alt fa-3x" style="color: #5a8dee;"></i>
                     <h5>Drag and drop your image here</h5>
@@ -81,26 +115,34 @@
                         <button type="button" class="btn btn-danger btn-sm" onclick="removeImage()"><i class="fas fa-trash"></i> Remove Image</button>
                     </div>
                 </div>
+                <!-- Image URL input -->
+                <div class="image-url-section">
+                    <label class="form-label">Or enter Image URL</label>
+                    <input type="text" class="form-control" id="productImageUrl" placeholder="https://example.com/image.jpg" oninput="previewImageUrl(this.value)" />
+                    <div class="image-url-preview" id="imageUrlPreview" style="display:none;">
+                        <img id="imageUrlPreviewImg" src="#" alt="URL Preview" onerror="this.parentElement.style.display='none'" />
+                    </div>
+                </div>
             </div>
 
             <!-- Variants -->
             <div class="card">
                 <h5 class="card-title">Variants</h5>
                 <div id="variantsContainer">
-                <div class="variant-row">
-                    <div class="form-group" style="margin:0;">
-                        <label class="form-label">Options</label>
-                        <select class="form-control">
-                            <option>Size</option>
-                            <option>Color</option>
-                            <option>Material</option>
-                        </select>
+                    <div class="variant-row">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Options</label>
+                            <select class="form-control variant-option">
+                                <option value="Size">Size</option>
+                                <option value="Color">Color</option>
+                                <option value="Material">Material</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Value</label>
+                            <input type="text" class="form-control variant-value" placeholder="e.g. XL, M" />
+                        </div>
                     </div>
-                    <div class="form-group" style="margin:0;">
-                        <label class="form-label">Enter Size</label>
-                        <input type="text" class="form-control" placeholder="e.g. XL, M" />
-                    </div>
-                </div>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" onclick="addVariantOption()"><i class="fas fa-plus"></i> Add another option</button>
             </div>
@@ -119,19 +161,16 @@
                     <div class="inventory-content">
                         <!-- Restock Tab Content -->
                         <div id="tab-restock" class="inv-pane active">
-                            <h6 style="margin-top:0; color:#000000; margin-bottom:1rem; font-size:1rem; font-weight:700;">Options</h6>
-                            <div class="form-row" style="align-items:flex-end;">
-                                <div class="form-group" style="margin:0; flex:1;">
-                                    <label class="form-label">Add to location</label>
-                                    <input type="number" class="form-control" placeholder="Quantity" />
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1rem; font-size:1rem; font-weight:700;">Stock & Quantity</h6>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Stock</label>
+                                    <input type="number" class="form-control" id="productStock" placeholder="Available stock" value="0" />
                                 </div>
-                                <button class="btn btn-primary" style="height: 42px; width: 120px;"><i class="fas fa-check"></i> Confirm</button>
-                            </div>
-                            <div class="inv-info">
-                                <div>Product in stock now: <strong>54</strong></div>
-                                <div>Product on transit: <strong>1400</strong></div>
-                                <div>Last time restocked: <strong>14th June, 2023</strong></div>
-                                <div>Total stock over lifetime: <strong>2453</strong></div>
+                                <div class="form-group">
+                                    <label class="form-label">Quantity (Sold)</label>
+                                    <input type="number" class="form-control" id="productQty" placeholder="Quantity sold" value="0" />
+                                </div>
                             </div>
                         </div>
 
@@ -153,9 +192,6 @@
                                         <div class="text-muted" style="font-size: 0.85rem; font-weight: normal; margin-top: 0.25rem;">Your product, Our responsibility.<br>For a measly fee, we will handle the delivery process for you.</div>
                                     </label>
                                 </div>
-                            </div>
-                            <div style="margin-top: 2rem; font-size: 0.85rem; color: #6c757d;">
-                                See our <a href="#" style="color: #5a8dee; text-decoration: none;">Delivery terms and conditions</a> for details
                             </div>
                         </div>
 
@@ -189,43 +225,26 @@
 
                         <!-- Attributes Tab Content -->
                         <div id="tab-attributes" class="inv-pane" style="display: none;">
-                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Attributes</h6>
-                            
-                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 0;">
-                                <input type="checkbox" id="attrFragile">
-                                <label for="attrFragile"><strong>Fragile Product</strong></label>
+                            <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Product Attributes</h6>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Material</label>
+                                    <input type="text" class="form-control" id="productMaterial" placeholder="e.g. Velvet, Oak Wood" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Color</label>
+                                    <input type="text" class="form-control" id="productColor" placeholder="e.g. Navy Blue" />
+                                </div>
                             </div>
-                            
-                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
-                                <input type="checkbox" id="attrBiodegradable">
-                                <label for="attrBiodegradable"><strong>Biodegradable</strong></label>
-                            </div>
-                            
-                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
-                                <input type="checkbox" id="attrFrozen" checked>
-                                <label for="attrFrozen" style="width: 100%;">
-                                    <strong>Frozen Product</strong>
-                                    <div style="margin-top: 0.75rem;">
-                                        <input type="text" class="form-control" placeholder="Max. allowed Temperature" style="max-width: 320px;">
-                                    </div>
-                                </label>
-                            </div>
-                            
-                            <div class="checkbox-wrap mb-3" style="align-items: flex-start; margin-top: 1.25rem;">
-                                <input type="checkbox" id="attrExpiry" checked>
-                                <label for="attrExpiry" style="width: 100%;">
-                                    <strong>Expiry Date of Product</strong>
-                                    <div style="margin-top: 0.75rem;">
-                                        <input type="date" class="form-control" value="2026-03-14" style="max-width: 320px;">
-                                    </div>
-                                </label>
+                            <div class="form-group">
+                                <label class="form-label">Dimensions</label>
+                                <input type="text" class="form-control" id="productDimensions" placeholder="e.g. 220 x 95 x 80 cm" />
                             </div>
                         </div>
 
                         <!-- Advanced Tab Content -->
                         <div id="tab-advanced" class="inv-pane" style="display: none;">
                             <h6 style="margin-top:0; color:#000000; margin-bottom:1.5rem; font-size:1rem; font-weight:700;">Advanced</h6>
-                            
                             <div class="form-row">
                                 <div class="form-group">
                                     <label class="form-label" style="font-weight: 700;">PRODUCT ID TYPE</label>
@@ -253,12 +272,12 @@
             <div class="card side-card">
                 <h5 class="card-title">Pricing</h5>
                 <div class="form-group">
-                    <label class="form-label">Base Price</label>
-                    <input type="text" class="form-control" placeholder="Price" />
+                    <label class="form-label required">Base Price ($)</label>
+                    <input type="number" class="form-control" id="productPrice" placeholder="0.00" step="0.01" min="0" />
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Discounted Price</label>
-                    <input type="text" class="form-control" placeholder="Discounted Price" />
+                    <label class="form-label">Discounted Price ($)</label>
+                    <input type="number" class="form-control" id="productDiscountPrice" placeholder="Discounted Price" step="0.01" min="0" />
                 </div>
                 <div class="checkbox-wrap">
                     <input type="checkbox" id="taxCheck" checked />
@@ -268,7 +287,7 @@
                 <div class="toggle-switch">
                     <span class="toggle-label">In stock</span>
                     <label class="switch">
-                        <input type="checkbox" checked>
+                        <input type="checkbox" id="productInStock" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -279,32 +298,22 @@
                 <h5 class="card-title">Organize</h5>
                 <div class="form-group">
                     <label class="form-label">Category</label>
-                    <select class="form-control">
-                        <option>Select Category</option>
-                        <option>Furniture</option>
-                        <option>Apparel</option>
-                        <option>Electronics</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Collection</label>
-                    <select class="form-control">
-                        <option>Select Collection</option>
-                        <option>Winter</option>
-                        <option>Summer</option>
+                    <select class="form-control" id="productCategory">
+                        <option value="">Select Category</option>
+                        <!-- Populated by JS from API -->
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Status</label>
-                    <select class="form-control">
-                        <option>Published</option>
-                        <option>Inactive</option>
-                        <option>Scheduled</option>
+                    <select class="form-control" id="productStatus">
+                        <option value="Publish">Publish</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Scheduled">Scheduled</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Tags</label>
-                    <div class="tags-input">
+                    <div class="tags-input" id="tagsContainer">
                         <span class="tag">Normal <span class="tag-close">&times;</span></span>
                         <span class="tag">Standard <span class="tag-close">&times;</span></span>
                         <span class="tag">Premium <span class="tag-close">&times;</span></span>
@@ -316,9 +325,223 @@
     </div>
 </div>
 
+<!-- Toast Container -->
+<div class="ap-toast-container" id="apToastContainer"></div>
+
 @section Scripts {
     <script>
-        // Simple JS for tags input handling (optional visual sugar)
+        // =============================================
+        // ADD PRODUCT - FULL API INTEGRATION
+        // =============================================
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCategories();
+            generateProductCode();
+        });
+
+        // Stores the server URL of the uploaded image
+        let uploadedImageUrl = '';
+
+        // ========== TOAST ==========
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('apToastContainer');
+            const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+            const toast = document.createElement('div');
+            toast.className = `ap-toast ap-toast-${type}`;
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.add('ap-toast-out'); setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        // ========== LOAD CATEGORIES FROM API ==========
+        async function loadCategories() {
+            try {
+                const res = await fetch('/api/v1/products/categories');
+                const json = await res.json();
+                const select = document.getElementById('productCategory');
+                if (json.data && json.data.length > 0) {
+                    json.data.forEach(cat => {
+                        const opt = document.createElement('option');
+                        opt.value = cat.id;
+                        opt.textContent = cat.name + (cat.productCount > 0 ? ` (${cat.productCount})` : '');
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+        }
+
+        // ========== AUTO GENERATE PRODUCT CODE ==========
+        async function generateProductCode() {
+            try {
+                const res = await fetch('/api/v1/products?page=1&pageSize=1&sortBy=createdAt&sortDir=desc');
+                const json = await res.json();
+                let nextNum = 1;
+                if (json.data && json.data.length > 0) {
+                    // Extract number from last product code
+                    const lastCode = json.data[0].code || '';
+                    const match = lastCode.match(/(\d+)$/);
+                    if (match) nextNum = parseInt(match[1]) + 1;
+                    else nextNum = json.pagination.totalCount + 1;
+                }
+                document.getElementById('productCode').value = 'PRD-' + String(nextNum).padStart(3, '0');
+            } catch (err) {
+                document.getElementById('productCode').value = 'PRD-' + String(Math.floor(Math.random() * 900) + 100).padStart(3, '0');
+            }
+        }
+
+        // ========== COLLECT FORM DATA ==========
+        function collectFormData(status) {
+            const name = document.getElementById('productName').value.trim();
+            const code = document.getElementById('productCode').value.trim();
+            const sku = document.getElementById('productSKU').value.trim();
+            const description = document.getElementById('hiddenDescription').value || document.getElementById('editorContent').innerText.trim();
+            const price = parseFloat(document.getElementById('productPrice').value) || 0;
+            const stock = parseInt(document.getElementById('productStock').value) || 0;
+            const qty = parseInt(document.getElementById('productQty').value) || 0;
+            const categoryId = document.getElementById('productCategory').value ? parseInt(document.getElementById('productCategory').value) : null;
+            const material = document.getElementById('productMaterial')?.value.trim() || '';
+            const color = document.getElementById('productColor')?.value.trim() || '';
+            const dimensions = document.getElementById('productDimensions')?.value.trim() || '';
+
+            // Image: prioritize URL input, then uploaded image URL
+            let image = document.getElementById('productImageUrl').value.trim();
+            if (!image && uploadedImageUrl) {
+                image = uploadedImageUrl;
+            }
+
+            return {
+                code: code,
+                name: name,
+                description: description,
+                categoryId: categoryId,
+                image: image,
+                price: price,
+                stock: stock,
+                sku: sku,
+                qty: qty,
+                status: status,
+                material: material,
+                dimensions: dimensions,
+                color: color,
+                rating: 0
+            };
+        }
+
+        // ========== VALIDATE FORM ==========
+        function validateForm(data) {
+            const errors = [];
+            if (!data.name) errors.push('Product name is required');
+            if (!data.code) errors.push('Product code is required');
+            if (data.price <= 0) errors.push('Price must be greater than 0');
+            return errors;
+        }
+
+        // ========== PUBLISH PRODUCT ==========
+        document.getElementById('btnPublish').addEventListener('click', async function () {
+            const data = collectFormData('Publish');
+            const errors = validateForm(data);
+
+            if (errors.length > 0) {
+                errors.forEach(err => showToast(err, 'warning'));
+                return;
+            }
+
+            await submitProduct(data, this);
+        });
+
+        // ========== SAVE DRAFT ==========
+        document.getElementById('btnSaveDraft').addEventListener('click', async function () {
+            const data = collectFormData('Inactive');
+
+            if (!data.name) {
+                showToast('Product name is required even for drafts', 'warning');
+                return;
+            }
+
+            if (!data.code) {
+                showToast('Product code is required', 'warning');
+                return;
+            }
+
+            await submitProduct(data, this);
+        });
+
+        // ========== SUBMIT TO API ==========
+        async function submitProduct(data, button) {
+            const originalText = button.innerHTML;
+            button.classList.add('btn-loading');
+            button.innerHTML = data.status === 'Publish' ? 'Publishing...' : 'Saving...';
+
+            try {
+                console.log('Submitting product:', JSON.stringify(data));
+                const res = await fetch('/api/v1/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                // Read response as text first to handle non-JSON responses
+                const responseText = await res.text();
+                console.log('Response status:', res.status, 'Body:', responseText.substring(0, 500));
+
+                let json = null;
+                try {
+                    json = JSON.parse(responseText);
+                } catch (parseErr) {
+                    // Server returned non-JSON (e.g. HTML error page)
+                    console.error('Non-JSON response:', responseText.substring(0, 1000));
+                }
+
+                if (res.ok) {
+                    const statusText = data.status === 'Publish' ? 'published' : 'saved as draft';
+                    showToast(`✅ Product "${data.name}" ${statusText} successfully!`, 'success');
+
+                    // Redirect to product list after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.href = '/Shop/ProductList';
+                    }, 1500);
+                } else {
+                    // Try to extract error message from JSON or text
+                    let errMsg = 'Server error (HTTP ' + res.status + ')';
+                    if (json) {
+                        errMsg = json.error || json.title || json.message || errMsg;
+                        // Show validation details if any
+                        if (json.details || json.errors) {
+                            const details = json.details || json.errors;
+                            Object.values(details).forEach(errs => {
+                                if (Array.isArray(errs)) {
+                                    errs.forEach(e => showToast(typeof e === 'string' ? e : JSON.stringify(e), 'warning'));
+                                } else if (typeof errs === 'string') {
+                                    showToast(errs, 'warning');
+                                }
+                            });
+                        }
+                    } else {
+                        // Try to extract from HTML error page
+                        const titleMatch = responseText.match(/<title>(.*?)<\/title>/i);
+                        if (titleMatch) errMsg = titleMatch[1];
+                    }
+                    showToast(`❌ ${errMsg}`, 'error');
+                }
+            } catch (err) {
+                console.error('Submit error:', err);
+                showToast(`❌ Connection failed: ${err.message}`, 'error');
+            } finally {
+                button.classList.remove('btn-loading');
+                button.innerHTML = originalText;
+            }
+        }
+
+        // ========== DISCARD ==========
+        document.getElementById('btnDiscard').addEventListener('click', function () {
+            if (confirm('Are you sure you want to discard all changes?')) {
+                window.location.href = '/Shop/ProductList';
+            }
+        });
+
+        // ========== TAGS INPUT ==========
         document.querySelector('.tag-input-field').addEventListener('keypress', function (e) {
             if (e.key === 'Enter' && this.value.trim() !== '') {
                 e.preventDefault();
@@ -328,48 +551,30 @@
                 tagSpan.innerHTML = tagText + ' <span class="tag-close">&times;</span>';
                 this.parentElement.insertBefore(tagSpan, this);
                 this.value = '';
-                
-                // Add delete listener
-                tagSpan.querySelector('.tag-close').addEventListener('click', function() {
-                    tagSpan.remove();
-                });
+                tagSpan.querySelector('.tag-close').addEventListener('click', function () { tagSpan.remove(); });
             }
         });
 
         document.querySelectorAll('.tag-close').forEach(btn => {
-            btn.addEventListener('click', function() {
-                this.parentElement.remove();
-            });
+            btn.addEventListener('click', function () { this.parentElement.remove(); });
         });
 
-        // Tab Switching Logic for Inventory
+        // ========== INVENTORY TAB SWITCHING ==========
         const invTabs = document.querySelectorAll('.inv-tab');
         const invPanes = document.querySelectorAll('.inv-pane');
 
         invTabs.forEach(tab => {
-            tab.addEventListener('click', function() {
-                // Remove active class from all tabs
+            tab.addEventListener('click', function () {
                 invTabs.forEach(t => t.classList.remove('active'));
-                // Add active class to clicked tab
                 this.classList.add('active');
-
-                // Hide all panes
-                invPanes.forEach(pane => {
-                    pane.style.display = 'none';
-                    pane.classList.remove('active');
-                });
-
-                // Show corresponding pane
+                invPanes.forEach(pane => { pane.style.display = 'none'; pane.classList.remove('active'); });
                 const targetId = 'tab-' + this.getAttribute('data-target');
                 const targetPane = document.getElementById(targetId);
-                if (targetPane) {
-                    targetPane.style.display = 'block';
-                    targetPane.classList.add('active');
-                }
+                if (targetPane) { targetPane.style.display = 'block'; targetPane.classList.add('active'); }
             });
         });
 
-        // WYSIWYG Editor Logic
+        // ========== WYSIWYG EDITOR ==========
         function formatText(command) {
             document.execCommand(command, false, null);
             document.getElementById('editorContent').focus();
@@ -378,27 +583,61 @@
 
         function insertLink() {
             const url = prompt("Enter the link URL:");
-            if (url) {
-                document.execCommand("createLink", false, url);
-                updateHiddenTextarea();
-            }
+            if (url) { document.execCommand("createLink", false, url); updateHiddenTextarea(); }
         }
 
         function updateHiddenTextarea() {
-            document.getElementById('hiddenDescription').value = document.getElementById('editorContent').innerHTML;
+            document.getElementById('hiddenDescription').value = document.getElementById('editorContent').innerText.trim();
         }
 
-        // Image Uploader Logic
-        function previewImage(event) {
+        // ========== IMAGE UPLOAD ==========
+        async function uploadImageToServer(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showToast('Đang tải ảnh lên...', 'info');
+                const res = await fetch('/api/v1/products/upload-image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Upload failed');
+                }
+
+                const json = await res.json();
+                uploadedImageUrl = json.url;
+                showToast('✅ Ảnh đã tải lên thành công!', 'success');
+                return json.url;
+            } catch (err) {
+                console.error('Image upload error:', err);
+                showToast('❌ Lỗi tải ảnh: ' + err.message, 'error');
+                return null;
+            }
+        }
+
+        async function previewImage(event) {
             const file = event.target.files[0];
             if (file) {
+                // Show preview locally first
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = function (e) {
                     document.getElementById('imagePreview').src = e.target.result;
                     document.getElementById('imagePreviewContainer').style.display = 'block';
                     document.getElementById('mediaUploader').style.display = 'none';
+                    document.getElementById('productImageUrl').value = '';
+                    document.getElementById('imageUrlPreview').style.display = 'none';
                 }
                 reader.readAsDataURL(file);
+
+                // Upload to server immediately
+                const serverUrl = await uploadImageToServer(file);
+                if (serverUrl) {
+                    // Update preview to use server URL
+                    document.getElementById('imagePreview').src = serverUrl;
+                }
             }
         }
 
@@ -407,23 +646,45 @@
             document.getElementById('imagePreview').src = "#";
             document.getElementById('imagePreviewContainer').style.display = 'none';
             document.getElementById('mediaUploader').style.display = 'block';
+            uploadedImageUrl = '';
         }
 
-        function handleDrop(event) {
+        async function handleDrop(event) {
             event.preventDefault();
             const file = event.dataTransfer.files[0];
             if (file && file.type.startsWith('image/')) {
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(file);
                 document.getElementById('fileInput').files = dataTransfer.files;
-                
-                // Trigger preview
-                const fakeEvent = { target: { files: document.getElementById('fileInput').files } };
-                previewImage(fakeEvent);
+
+                // Show preview locally
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                    document.getElementById('mediaUploader').style.display = 'none';
+                    document.getElementById('productImageUrl').value = '';
+                    document.getElementById('imageUrlPreview').style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+
+                // Upload to server
+                await uploadImageToServer(file);
             }
         }
 
-        // Add Variant Option Logic
+        function previewImageUrl(url) {
+            const preview = document.getElementById('imageUrlPreview');
+            const img = document.getElementById('imageUrlPreviewImg');
+            if (url && (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/'))) {
+                img.src = url;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        // ========== ADD VARIANT OPTION ==========
         function addVariantOption() {
             const container = document.getElementById('variantsContainer');
             const newRow = document.createElement('div');
@@ -432,18 +693,18 @@
             newRow.innerHTML = `
                 <div class="form-group" style="margin:0;">
                     <label class="form-label">Options</label>
-                    <select class="form-control">
-                        <option>Size</option>
-                        <option>Color</option>
-                        <option>Material</option>
+                    <select class="form-control variant-option">
+                        <option value="Size">Size</option>
+                        <option value="Color">Color</option>
+                        <option value="Material">Material</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin:0;">
-                    <label class="form-label">Enter Size</label>
-                    <input type="text" class="form-control" placeholder="e.g. XL, M" />
+                    <label class="form-label">Value</label>
+                    <input type="text" class="form-control variant-value" placeholder="e.g. XL, M" />
                 </div>
                 <div style="display: flex; align-items: flex-end;">
-                  <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()" style="height: 38px;"><i class="fas fa-trash"></i></button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()" style="height: 38px;"><i class="fas fa-trash"></i></button>
                 </div>
             `;
             container.appendChild(newRow);

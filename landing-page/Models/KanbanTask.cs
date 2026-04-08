@@ -23,18 +23,6 @@ namespace FrestLandingPage.Models
 
         public int Comments { get; set; }
 
-        /// <summary>
-        /// Comma-separated assignee initials, e.g. "JD,AK"
-        /// </summary>
-        [StringLength(200)]
-        public string Assignees { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Comma-separated hex colors for assignees, e.g. "#7367f0,#28c76f"
-        /// </summary>
-        [StringLength(500)]
-        public string AssigneeColors { get; set; } = string.Empty;
-
         public DateTime? DueDate { get; set; }
 
         [StringLength(2000)]
@@ -42,12 +30,23 @@ namespace FrestLandingPage.Models
 
         public int SortOrder { get; set; }
 
-        // Foreign Key
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        // Foreign Keys
         public int ColumnId { get; set; }
 
-        [ForeignKey("ColumnId")]
-        public KanbanColumn? Column { get; set; }
+        public int? CreatedByUserId { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        // Navigation
+        [ForeignKey("ColumnId")]
+        public virtual KanbanColumn? Column { get; set; }
+
+        [ForeignKey("CreatedByUserId")]
+        public virtual User? CreatedByUser { get; set; }
+
+        // Many-to-Many assignees (replaces comma-separated Assignees/AssigneeColors strings)
+        public virtual ICollection<KanbanTaskAssignee> Assignees { get; set; } = new List<KanbanTaskAssignee>();
     }
 }

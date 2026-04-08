@@ -342,7 +342,7 @@
                                 $@p.Price.ToString("0.00")
                             </td>
                             <td class="col-action">
-                                <span class="added-date">Added: @p.CreatedDate.ToString("MMMM d, yyyy")</span>
+                                <span class="added-date">Added: @p.CreatedAt.ToString("MMMM d, yyyy")</span>
                                 @if (inStock)
                                 {
                                     <button class="action-btn" onclick="addToCart(this, @p.Id, '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(p.Name))', '@p.Image', @Math.Round(p.Price, 2))">Add to cart</button>

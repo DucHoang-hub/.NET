@@ -13,13 +13,12 @@ namespace FrestLandingPage.Models
 
         public int ProductId { get; set; }
 
-        [StringLength(200)]
-        public string ProductName { get; set; } = string.Empty;
-
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
 
         public int Quantity { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [NotMapped]
         public decimal TotalPrice => Price * Quantity;

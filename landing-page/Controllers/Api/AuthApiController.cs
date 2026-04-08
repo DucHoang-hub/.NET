@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FrestLandingPage.Data;
 using FrestLandingPage.Models;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace FrestLandingPage.Controllers.Api
 {
@@ -34,13 +32,24 @@ namespace FrestLandingPage.Controllers.Api
             if (user == null)
                 return Unauthorized(new { error = "Invalid email or password" });
 
-            var passwordHash = HashPassword(dto.Password);
-            if (user.PasswordHash != passwordHash)
+            // Use BCrypt for password verification
+            if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 return Unauthorized(new { error = "Invalid email or password" });
 
             // Update last login
             user.LastLoginAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
+
+            // Get permissions for the user's role
+            var permissions = new List<string>();
+            if (user.RoleId.HasValue)
+            {
+                permissions = await _context.RolePermissions
+                    .Where(rp => rp.RoleId == user.RoleId.Value)
+                    .Include(rp => rp.Permission)
+                    .Select(rp => rp.Permission.Name)
+                    .ToListAsync();
+            }
 
             return Ok(new
             {
@@ -53,7 +62,10 @@ namespace FrestLandingPage.Controllers.Api
                     user.FullName,
                     user.Phone,
                     user.AvatarUrl,
-                    role = user.Role?.Name
+                    user.Department,
+                    user.JobTitle,
+                    role = user.Role?.Name,
+                    permissions
                 }
             });
         }
@@ -74,17 +86,17 @@ namespace FrestLandingPage.Controllers.Api
             if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
                 return Conflict(new { error = "Username already exists" });
 
-            // Get default "User" role
-            var userRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "User");
+            // Get default "Customer" role
+            var customerRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Customer");
 
             var user = new User
             {
                 Username = dto.Username,
                 Email = dto.Email,
-                PasswordHash = HashPassword(dto.Password),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 FullName = dto.FullName,
                 IsActive = true,
-                RoleId = userRole?.Id,
+                RoleId = customerRole?.Id,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -121,18 +133,11 @@ namespace FrestLandingPage.Controllers.Api
             if (user == null)
                 return NotFound(new { error = "User not found" });
 
-            user.PasswordHash = HashPassword(dto.NewPassword);
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+            user.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Password has been reset successfully" });
-        }
-
-        private static string HashPassword(string password)
-        {
-            using var sha = SHA256.Create();
-            var bytes = Encoding.UTF8.GetBytes(password + "FrestSalt2024");
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
         }
     }
 

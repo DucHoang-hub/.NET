@@ -28,7 +28,10 @@ namespace FrestLandingPage.Controllers.Api
             [FromQuery] string sortBy = "id",
             [FromQuery] string sortDir = "desc")
         {
-            var query = _context.Invoices.AsQueryable();
+            var query = _context.Invoices
+                .Include(i => i.Customer)
+                .Include(i => i.Order)
+                .AsQueryable();
 
             // Filters
             if (!string.IsNullOrWhiteSpace(status))
@@ -36,17 +39,16 @@ namespace FrestLandingPage.Controllers.Api
 
             if (!string.IsNullOrWhiteSpace(search))
                 query = query.Where(i =>
-                    i.Client.Contains(search) ||
-                    i.Id.ToString().Contains(search) ||
-                    i.Role.Contains(search));
+                    i.Customer.FullName!.Contains(search) ||
+                    i.InvoiceNumber.Contains(search) ||
+                    i.Id.ToString().Contains(search));
 
             // Sorting
             query = sortBy.ToLower() switch
             {
-                "client" => sortDir == "asc" ? query.OrderBy(i => i.Client) : query.OrderByDescending(i => i.Client),
+                "client" => sortDir == "asc" ? query.OrderBy(i => i.Customer.FullName) : query.OrderByDescending(i => i.Customer.FullName),
                 "total" => sortDir == "asc" ? query.OrderBy(i => i.Total) : query.OrderByDescending(i => i.Total),
                 "date" or "issueddate" => sortDir == "asc" ? query.OrderBy(i => i.IssuedDate) : query.OrderByDescending(i => i.IssuedDate),
-                "balance" => sortDir == "asc" ? query.OrderBy(i => i.Balance) : query.OrderByDescending(i => i.Balance),
                 "status" => sortDir == "asc" ? query.OrderBy(i => i.Status) : query.OrderByDescending(i => i.Status),
                 _ => sortDir == "asc" ? query.OrderBy(i => i.Id) : query.OrderByDescending(i => i.Id),
             };
@@ -61,15 +63,20 @@ namespace FrestLandingPage.Controllers.Api
             var result = items.Select(i => new
             {
                 id = i.Id,
+                invoiceNumber = i.InvoiceNumber,
                 status = i.Status,
-                client = i.Client,
-                role = i.Role,
-                avatar = i.Avatar,
-                avatarBg = i.AvatarBg,
+                client = i.Customer.FullName ?? i.Customer.Username,
+                avatar = !string.IsNullOrEmpty(i.Customer.AvatarUrl)
+                    ? i.Customer.AvatarUrl
+                    : GetInitials(i.Customer.FullName ?? i.Customer.Username),
+                avatarBg = "bg-primary",
                 total = i.Total,
                 issuedDate = i.IssuedDate.ToString("dd MMM yyyy"),
+                dueDate = i.DueDate?.ToString("dd MMM yyyy"),
                 balance = i.Balance,
-                balanceStatus = i.BalanceStatus
+                balanceStatus = i.BalanceStatus,
+                paidAmount = i.PaidAmount,
+                orderId = i.OrderId
             });
 
             return Ok(new
@@ -91,23 +98,77 @@ namespace FrestLandingPage.Controllers.Api
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var invoice = await _context.Invoices.FindAsync(id);
+            var invoice = await _context.Invoices
+                .Include(i => i.Customer)
+                .Include(i => i.Order)
+                .Include(i => i.InvoiceItems)
+                    .ThenInclude(ii => ii.Product)
+                .Include(i => i.CreatedByUser)
+                .FirstOrDefaultAsync(i => i.Id == id);
+
             if (invoice == null)
                 return NotFound(new { error = $"Invoice #{id} not found" });
 
-            return Ok(new { data = invoice });
+            return Ok(new
+            {
+                data = new
+                {
+                    id = invoice.Id,
+                    invoiceNumber = invoice.InvoiceNumber,
+                    status = invoice.Status,
+                    client = invoice.Customer.FullName ?? invoice.Customer.Username,
+                    clientEmail = invoice.Customer.Email,
+                    clientPhone = invoice.Customer.Phone,
+                    total = invoice.Total,
+                    paidAmount = invoice.PaidAmount,
+                    balance = invoice.Balance,
+                    balanceStatus = invoice.BalanceStatus,
+                    issuedDate = invoice.IssuedDate.ToString("dd MMM yyyy"),
+                    dueDate = invoice.DueDate?.ToString("dd MMM yyyy"),
+                    notes = invoice.Notes,
+                    createdBy = invoice.CreatedByUser.FullName,
+                    items = invoice.InvoiceItems.Select(ii => new
+                    {
+                        id = ii.Id,
+                        description = ii.Description,
+                        productName = ii.Product?.Name,
+                        quantity = ii.Quantity,
+                        unitPrice = ii.UnitPrice,
+                        totalPrice = ii.TotalPrice
+                    })
+                }
+            });
         }
 
         /// <summary>
         /// POST /api/v1/invoices
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Invoice invoice)
+        public async Task<IActionResult> Create([FromBody] CreateInvoiceDto dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(new { error = "Invalid data", details = ModelState });
+            // Validate customer exists
+            var customer = await _context.Users.FindAsync(dto.CustomerId);
+            if (customer == null)
+                return BadRequest(new { error = "Customer not found" });
 
-            invoice.CreatedAt = DateTime.UtcNow;
+            // Generate invoice number
+            var lastInvoice = await _context.Invoices.OrderByDescending(i => i.Id).FirstOrDefaultAsync();
+            var nextNum = (lastInvoice?.Id ?? 0) + 1;
+
+            var invoice = new Invoice
+            {
+                InvoiceNumber = $"INV-{nextNum:D4}",
+                CustomerId = dto.CustomerId,
+                OrderId = dto.OrderId,
+                CreatedByUserId = dto.CreatedByUserId > 0 ? dto.CreatedByUserId : 1, // default to admin
+                Status = dto.Status ?? "draft",
+                Total = dto.Total,
+                PaidAmount = dto.PaidAmount,
+                IssuedDate = dto.IssuedDate ?? DateTime.UtcNow,
+                DueDate = dto.DueDate,
+                Notes = dto.Notes
+            };
+
             _context.Invoices.Add(invoice);
             await _context.SaveChangesAsync();
 
@@ -118,56 +179,60 @@ namespace FrestLandingPage.Controllers.Api
         /// PUT /api/v1/invoices/{id}
         /// </summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Invoice invoice)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateInvoiceDto dto)
         {
             var existing = await _context.Invoices.FindAsync(id);
             if (existing == null)
                 return NotFound(new { error = $"Invoice #{id} not found" });
 
-            existing.Status = invoice.Status;
-            existing.Client = invoice.Client;
-            existing.Role = invoice.Role;
-            existing.Avatar = invoice.Avatar;
-            existing.AvatarBg = invoice.AvatarBg;
-            existing.Total = invoice.Total;
-            existing.IssuedDate = invoice.IssuedDate;
-            existing.Balance = invoice.Balance;
-            existing.BalanceStatus = invoice.BalanceStatus;
+            existing.Status = dto.Status ?? existing.Status;
+            existing.Total = dto.Total ?? existing.Total;
+            existing.PaidAmount = dto.PaidAmount ?? existing.PaidAmount;
+            existing.DueDate = dto.DueDate ?? existing.DueDate;
+            existing.Notes = dto.Notes ?? existing.Notes;
+            existing.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return Ok(new { data = existing, message = "Invoice updated successfully" });
         }
 
         /// <summary>
-        /// DELETE /api/v1/invoices/{id}
+        /// DELETE /api/v1/invoices/{id} - Soft delete
         /// </summary>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var invoice = await _context.Invoices.FindAsync(id);
+            var invoice = await _context.Invoices.IgnoreQueryFilters().FirstOrDefaultAsync(i => i.Id == id);
             if (invoice == null)
                 return NotFound(new { error = $"Invoice #{id} not found" });
 
-            _context.Invoices.Remove(invoice);
+            invoice.IsDeleted = true;
+            invoice.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Invoice deleted successfully" });
         }
 
         /// <summary>
-        /// DELETE /api/v1/invoices - Batch delete
+        /// DELETE /api/v1/invoices - Batch soft delete
         /// </summary>
         [HttpDelete]
         public async Task<IActionResult> BatchDelete([FromBody] List<int> ids)
         {
             var invoices = await _context.Invoices
+                .IgnoreQueryFilters()
                 .Where(i => ids.Contains(i.Id))
                 .ToListAsync();
 
             if (!invoices.Any())
                 return NotFound(new { error = "No matching invoices found" });
 
-            _context.Invoices.RemoveRange(invoices);
+            foreach (var inv in invoices)
+            {
+                inv.IsDeleted = true;
+                inv.UpdatedAt = DateTime.UtcNow;
+            }
+
             await _context.SaveChangesAsync();
 
             return Ok(new { message = $"Deleted {invoices.Count} invoice(s) successfully" });
@@ -191,5 +256,37 @@ namespace FrestLandingPage.Controllers.Api
                 totalUnpaid = all.Where(i => i.BalanceStatus == "unpaid").Sum(i => i.Balance)
             });
         }
+
+        private static string GetInitials(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "?";
+            var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+                return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+            return name[..Math.Min(2, name.Length)].ToUpper();
+        }
+    }
+
+    // DTOs
+    public class CreateInvoiceDto
+    {
+        public int CustomerId { get; set; }
+        public int? OrderId { get; set; }
+        public int CreatedByUserId { get; set; }
+        public string? Status { get; set; }
+        public decimal Total { get; set; }
+        public decimal PaidAmount { get; set; }
+        public DateTime? IssuedDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    public class UpdateInvoiceDto
+    {
+        public string? Status { get; set; }
+        public decimal? Total { get; set; }
+        public decimal? PaidAmount { get; set; }
+        public DateTime? DueDate { get; set; }
+        public string? Notes { get; set; }
     }
 }

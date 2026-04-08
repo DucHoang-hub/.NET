@@ -47,15 +47,25 @@ namespace FrestLandingPage.Controllers.Api
         }
 
         /// <summary>
-        /// GET /api/v1/landing/team
+        /// GET /api/v1/landing/team — Now queries Users with Staff/Manager roles (TeamMembers merged)
         /// </summary>
         [HttpGet("team")]
         public async Task<IActionResult> GetTeamMembers()
         {
-            var members = await _context.TeamMembers
-                .Where(t => t.IsActive)
-                .OrderBy(t => t.SortOrder)
-                .Select(t => new { t.Id, t.Name, t.Role, t.AvatarGradient, t.AvatarUrl })
+            var members = await _context.Users
+                .Include(u => u.Role)
+                .Where(u => u.IsActive && !u.IsDeleted &&
+                    (u.Role!.Name == "Admin" || u.Role!.Name == "Manager" || u.Role!.Name == "Staff"))
+                .OrderBy(u => u.Id)
+                .Select(u => new
+                {
+                    u.Id,
+                    name = u.FullName ?? u.Username,
+                    role = u.JobTitle ?? u.Role!.Name,
+                    avatarGradient = "linear-gradient(135deg, #7367f0 0%, #ce9ffc 100%)",
+                    avatarUrl = u.AvatarUrl,
+                    department = u.Department
+                })
                 .ToListAsync();
 
             return Ok(new { data = members });

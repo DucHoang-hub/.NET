@@ -27,32 +27,35 @@
                         <a href="javascript:void(0);" class="email-filter-link">
                             <i class="fas fa-envelope"></i>
                             <span>Inbox</span>
-                            <span class="email-filter-badge badge-primary">04</span>
+                            <span class="email-filter-badge badge-primary" id="badgeInbox" style="display:none;">0</span>
                         </a>
                     </li>
                     <li class="email-filter-item" data-filter="sent">
                         <a href="javascript:void(0);" class="email-filter-link">
                             <i class="fas fa-paper-plane"></i>
                             <span>Sent</span>
+                            <span class="email-filter-badge badge-info" id="badgeSent" style="display:none;">0</span>
                         </a>
                     </li>
                     <li class="email-filter-item" data-filter="draft">
                         <a href="javascript:void(0);" class="email-filter-link">
                             <i class="fas fa-pencil-alt"></i>
                             <span>Draft</span>
+                            <span class="email-filter-badge badge-secondary" id="badgeDraft" style="display:none;">0</span>
                         </a>
                     </li>
                     <li class="email-filter-item" data-filter="starred">
                         <a href="javascript:void(0);" class="email-filter-link">
                             <i class="fas fa-star"></i>
                             <span>Starred</span>
-                            <span class="email-filter-badge badge-warning">10</span>
+                            <span class="email-filter-badge badge-warning" id="badgeStarred" style="display:none;">0</span>
                         </a>
                     </li>
                     <li class="email-filter-item" data-filter="spam">
                         <a href="javascript:void(0);" class="email-filter-link">
                             <i class="fas fa-exclamation-circle"></i>
                             <span>Spam</span>
+                            <span class="email-filter-badge badge-danger" id="badgeSpam" style="display:none;">0</span>
                         </a>
                     </li>
                     <li class="email-filter-item" data-filter="trash">
@@ -72,24 +75,28 @@
                         <a href="javascript:void(0);" class="email-label-link" data-label="work">
                             <span class="email-label-dot" style="background: #28c76f;"></span>
                             <span>Work</span>
+                            <span class="email-label-count" id="labelWorkCount"></span>
                         </a>
                     </li>
                     <li class="email-label-item">
                         <a href="javascript:void(0);" class="email-label-link" data-label="company">
                             <span class="email-label-dot" style="background: #7367f0;"></span>
                             <span>Company</span>
+                            <span class="email-label-count" id="labelCompanyCount"></span>
                         </a>
                     </li>
                     <li class="email-label-item">
                         <a href="javascript:void(0);" class="email-label-link" data-label="important">
                             <span class="email-label-dot" style="background: #00cfe8;"></span>
                             <span>Important</span>
+                            <span class="email-label-count" id="labelImportantCount"></span>
                         </a>
                     </li>
                     <li class="email-label-item">
                         <a href="javascript:void(0);" class="email-label-link" data-label="private">
                             <span class="email-label-dot" style="background: #ea5455;"></span>
                             <span>Private</span>
+                            <span class="email-label-count" id="labelPrivateCount"></span>
                         </a>
                     </li>
                 </ul>
@@ -113,17 +120,29 @@
                     </div>
                 </div>
                 <div class="email-toolbar-right">
+                    <div class="email-select-all-wrap">
+                        <input type="checkbox" class="email-select-all" id="selectAllEmails" title="Select all" />
+                    </div>
                     <button class="email-toolbar-btn" title="Refresh" id="btnRefresh">
                         <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="email-toolbar-btn email-action-btn" title="Mark as read" id="btnMarkRead" style="display:none;">
+                        <i class="fas fa-envelope-open"></i>
+                    </button>
+                    <button class="email-toolbar-btn email-action-btn" title="Move to folder" id="btnMoveSelected" style="display:none;">
+                        <i class="fas fa-folder"></i>
                     </button>
                     <button class="email-toolbar-btn email-action-btn" title="Delete" id="btnDeleteSelected" style="display:none;">
                         <i class="fas fa-trash-alt"></i>
                     </button>
-                    <button class="email-toolbar-btn email-action-btn" title="Archive" id="btnArchiveSelected" style="display:none;">
-                        <i class="fas fa-archive"></i>
-                    </button>
+                    <!-- Move dropdown -->
+                    <div class="email-move-dropdown" id="moveDropdown" style="display:none;">
+                        <div class="email-move-dropdown-item" data-folder="inbox"><i class="fas fa-envelope"></i> Inbox</div>
+                        <div class="email-move-dropdown-item" data-folder="spam"><i class="fas fa-exclamation-circle"></i> Spam</div>
+                        <div class="email-move-dropdown-item" data-folder="draft"><i class="fas fa-pencil-alt"></i> Draft</div>
+                    </div>
                     <div class="email-pagination">
-                        <span class="email-pagination-info" id="paginationInfo">1-10 of 653</span>
+                        <span class="email-pagination-info" id="paginationInfo">0 of 0</span>
                         <button class="email-toolbar-btn" title="Previous" id="btnPrevPage">
                             <i class="fas fa-chevron-left"></i>
                         </button>
@@ -152,30 +171,53 @@
                     <span class="email-detail-label" id="emailDetailLabel"></span>
                 </div>
                 <div class="email-detail-toolbar-right">
-                    <button class="email-toolbar-btn" title="Print">
+                    <button class="email-toolbar-btn" title="Print" id="btnPrintEmail">
                         <i class="fas fa-print"></i>
                     </button>
-                    <button class="email-toolbar-btn email-detail-more" title="More" id="btnDetailMore">
-                        <i class="fas fa-ellipsis-v"></i>
-                    </button>
+                    <div class="email-detail-more-wrap">
+                        <button class="email-toolbar-btn" title="More" id="btnDetailMore">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="email-detail-more-dropdown" id="detailMoreDropdown" style="display:none;">
+                            <div class="dropdown-item" data-action="mark-unread"><i class="fas fa-envelope"></i> Mark as unread</div>
+                            <div class="dropdown-item" data-action="move-spam"><i class="fas fa-exclamation-circle"></i> Move to spam</div>
+                            <div class="dropdown-item" data-action="add-label"><i class="fas fa-tag"></i> Add label</div>
+                            <div class="dropdown-item text-danger" data-action="delete"><i class="fas fa-trash-alt"></i> Delete</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Detail Actions Bar -->
             <div class="email-detail-actions">
                 <div class="email-detail-actions-left">
-                    <button class="email-toolbar-btn" title="Delete">
+                    <button class="email-toolbar-btn" title="Delete" id="btnDetailDelete">
                         <i class="fas fa-trash-alt"></i>
                     </button>
-                    <button class="email-toolbar-btn" title="Read/Unread">
+                    <button class="email-toolbar-btn" title="Read/Unread" id="btnDetailToggleRead">
                         <i class="fas fa-envelope-open"></i>
                     </button>
-                    <button class="email-toolbar-btn" title="Folder">
-                        <i class="fas fa-folder"></i>
-                    </button>
-                    <button class="email-toolbar-btn" title="Label">
-                        <i class="fas fa-tag"></i>
-                    </button>
+                    <div class="email-detail-folder-wrap">
+                        <button class="email-toolbar-btn" title="Move to folder" id="btnDetailFolder">
+                            <i class="fas fa-folder"></i>
+                        </button>
+                        <div class="email-detail-folder-dropdown" id="detailFolderDropdown" style="display:none;">
+                            <div class="dropdown-item" data-folder="inbox"><i class="fas fa-envelope"></i> Inbox</div>
+                            <div class="dropdown-item" data-folder="spam"><i class="fas fa-exclamation-circle"></i> Spam</div>
+                            <div class="dropdown-item" data-folder="draft"><i class="fas fa-pencil-alt"></i> Draft</div>
+                        </div>
+                    </div>
+                    <div class="email-detail-label-wrap">
+                        <button class="email-toolbar-btn" title="Label" id="btnDetailLabel">
+                            <i class="fas fa-tag"></i>
+                        </button>
+                        <div class="email-detail-label-dropdown" id="detailLabelDropdown" style="display:none;">
+                            <div class="dropdown-item" data-label="work"><span class="email-label-dot" style="background:#28c76f;"></span> Work</div>
+                            <div class="dropdown-item" data-label="company"><span class="email-label-dot" style="background:#7367f0;"></span> Company</div>
+                            <div class="dropdown-item" data-label="important"><span class="email-label-dot" style="background:#00cfe8;"></span> Important</div>
+                            <div class="dropdown-item" data-label="private"><span class="email-label-dot" style="background:#ea5455;"></span> Private</div>
+                        </div>
+                    </div>
                 </div>
                 <div class="email-detail-actions-right">
                     <span class="email-pagination-info" id="detailPaginationInfo"></span>
@@ -241,9 +283,13 @@
         </div>
     </div>
     <div class="compose-body">
-        <div class="compose-field">
+        <div class="compose-field compose-to-field">
             <label for="composeTo">To:</label>
-            <input type="text" id="composeTo" placeholder="Enter recipient email" />
+            <div class="compose-to-wrapper" id="composeToWrapper">
+                <div class="compose-to-tags" id="composeToTags"></div>
+                <input type="text" id="composeTo" placeholder="Enter recipient email" autocomplete="off" />
+            </div>
+            <div class="compose-autocomplete" id="composeAutocomplete" style="display:none;"></div>
         </div>
         <div class="compose-field">
             <label for="composeSubject">Subject:</label>
@@ -275,13 +321,21 @@
             </button>
         </div>
         <div class="compose-footer-right">
-            <button class="email-toolbar-btn" title="More options">
-                <i class="fas fa-ellipsis-v"></i>
+            <button class="email-toolbar-btn" title="Save as draft" id="btnSaveDraft">
+                <i class="fas fa-save"></i>
             </button>
             <button class="email-toolbar-btn" id="btnDeleteDraft" title="Delete">
                 <i class="fas fa-trash-alt"></i>
             </button>
         </div>
+    </div>
+</div>
+
+<!-- Toast notification -->
+<div class="email-toast" id="emailToast">
+    <div class="email-toast-content">
+        <i class="fas fa-check-circle"></i>
+        <span id="emailToastMessage">Action completed</span>
     </div>
 </div>
 

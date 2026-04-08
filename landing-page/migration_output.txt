@@ -1,0 +1,32 @@
+Created Categories table
+Created Addresses table
+Created EmailLabels table
+Created InvoiceItems table
+Created KanbanTaskAssignees table
+Caution: Changing any part of an object name could break scripts and stored procedures.
+Renamed Products.CreatedDate -> CreatedAt
+Fixed Products.SKU type: int -> nvarchar(50)
+
+(9 rows affected)
+Migrated category strings to Categories table
+
+(27 rows affected)
+Set Products.CategoryId from Category strings
+Added FK_Products_Category
+Added FK_Products_CreatedBy
+
+(0 rows affected)
+
+(0 rows affected)
+
+(49 rows affected)
+
+(0 rows affected)
+
+(49 rows affected)
+
+(49 rows affected)
+Added IX_Invoices_InvoiceNumber
+============================================================
+Schema migration completed successfully!
+============================================================

@@ -31,10 +31,9 @@ namespace FrestLandingPage.Controllers.Api
 
             // Invoice stats
             var totalInvoices = await _context.Invoices.CountAsync();
-            var paidInvoices = await _context.Invoices.CountAsync(i => i.BalanceStatus == "paid");
-            var unpaidAmount = await _context.Invoices
-                .Where(i => i.BalanceStatus == "unpaid")
-                .SumAsync(i => (decimal?)i.Balance) ?? 0;
+            var invoices = await _context.Invoices.ToListAsync();
+            var paidInvoices = invoices.Count(i => i.BalanceStatus == "paid");
+            var unpaidAmount = invoices.Where(i => i.BalanceStatus == "unpaid").Sum(i => i.Balance);
 
             // Email stats
             var totalEmails = await _context.Emails.CountAsync();
@@ -100,9 +99,10 @@ namespace FrestLandingPage.Controllers.Api
                 };
             }).ToList();
 
-            // Products by category
+            // Products by category (using Category table)
             var categoryData = await _context.Products
-                .GroupBy(p => p.Category)
+                .Include(p => p.Category)
+                .GroupBy(p => p.Category!.Name ?? "Uncategorized")
                 .Select(g => new { category = g.Key, count = g.Count(), totalQty = g.Sum(p => p.Qty) })
                 .ToListAsync();
 

@@ -24,6 +24,8 @@ namespace FrestLandingPage.Controllers.Api
         {
             var columns = await _context.KanbanColumns
                 .Include(c => c.Tasks.OrderBy(t => t.SortOrder))
+                    .ThenInclude(t => t.Assignees)
+                        .ThenInclude(a => a.User)
                 .OrderBy(c => c.SortOrder)
                 .ToListAsync();
 
@@ -39,8 +41,14 @@ namespace FrestLandingPage.Controllers.Api
                     image = t.Image,
                     views = t.Views,
                     comments = t.Comments,
-                    assignees = string.IsNullOrEmpty(t.Assignees) ? Array.Empty<string>() : t.Assignees.Split(','),
-                    assigneeColors = string.IsNullOrEmpty(t.AssigneeColors) ? Array.Empty<string>() : t.AssigneeColors.Split(','),
+                    assignees = t.Assignees.Select(a => GetInitials(a.User.FullName ?? a.User.Username)).ToArray(),
+                    assigneeColors = t.Assignees.Select(_ => "#7367f0").ToArray(), // default color
+                    assigneeDetails = t.Assignees.Select(a => new
+                    {
+                        userId = a.UserId,
+                        name = a.User.FullName ?? a.User.Username,
+                        avatar = a.User.AvatarUrl
+                    }),
                     dueDate = t.DueDate?.ToString("yyyy-MM-dd"),
                     description = t.Description,
                     columnId = t.ColumnId
@@ -120,16 +128,29 @@ namespace FrestLandingPage.Controllers.Api
                 Image = dto.Image,
                 Views = 0,
                 Comments = 0,
-                Assignees = dto.Assignees ?? "U",
-                AssigneeColors = dto.AssigneeColors ?? "#7367f0",
                 DueDate = dto.DueDate,
                 Description = dto.Description ?? "",
                 ColumnId = dto.ColumnId,
+                CreatedByUserId = dto.CreatedByUserId,
                 SortOrder = maxOrder + 1
             };
 
             _context.KanbanTasks.Add(task);
             await _context.SaveChangesAsync();
+
+            // Add assignees if provided
+            if (dto.AssigneeUserIds != null && dto.AssigneeUserIds.Any())
+            {
+                foreach (var userId in dto.AssigneeUserIds)
+                {
+                    _context.KanbanTaskAssignees.Add(new KanbanTaskAssignee
+                    {
+                        KanbanTaskId = task.Id,
+                        UserId = userId
+                    });
+                }
+                await _context.SaveChangesAsync();
+            }
 
             return Ok(new
             {
@@ -141,8 +162,8 @@ namespace FrestLandingPage.Controllers.Api
                     image = task.Image,
                     views = task.Views,
                     comments = task.Comments,
-                    assignees = task.Assignees.Split(','),
-                    assigneeColors = task.AssigneeColors.Split(','),
+                    assignees = Array.Empty<string>(),
+                    assigneeColors = Array.Empty<string>(),
                     dueDate = task.DueDate?.ToString("yyyy-MM-dd"),
                     description = task.Description,
                     columnId = task.ColumnId
@@ -163,10 +184,29 @@ namespace FrestLandingPage.Controllers.Api
             task.Label = dto.Label ?? task.Label;
             task.DueDate = dto.DueDate ?? task.DueDate;
             task.Description = dto.Description ?? task.Description;
+            task.UpdatedAt = DateTime.UtcNow;
 
             if (dto.ColumnId > 0 && dto.ColumnId != task.ColumnId)
             {
                 task.ColumnId = dto.ColumnId;
+            }
+
+            // Update assignees if provided
+            if (dto.AssigneeUserIds != null)
+            {
+                var existingAssignees = await _context.KanbanTaskAssignees
+                    .Where(a => a.KanbanTaskId == id)
+                    .ToListAsync();
+                _context.KanbanTaskAssignees.RemoveRange(existingAssignees);
+
+                foreach (var userId in dto.AssigneeUserIds)
+                {
+                    _context.KanbanTaskAssignees.Add(new KanbanTaskAssignee
+                    {
+                        KanbanTaskId = id,
+                        UserId = userId
+                    });
+                }
             }
 
             await _context.SaveChangesAsync();
@@ -186,6 +226,7 @@ namespace FrestLandingPage.Controllers.Api
             if (targetColumn == null) return NotFound(new { error = "Target column not found" });
 
             task.ColumnId = dto.TargetColumnId;
+            task.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Task moved" });
@@ -197,13 +238,25 @@ namespace FrestLandingPage.Controllers.Api
         [HttpDelete("tasks/{id}")]
         public async Task<IActionResult> DeleteTask(int id)
         {
-            var task = await _context.KanbanTasks.FindAsync(id);
+            var task = await _context.KanbanTasks
+                .Include(t => t.Assignees)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
             if (task == null) return NotFound(new { error = "Task not found" });
 
             _context.KanbanTasks.Remove(task);
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Task deleted" });
+        }
+
+        private static string GetInitials(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "?";
+            var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+                return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+            return name[..Math.Min(2, name.Length)].ToUpper();
         }
     }
 
@@ -218,8 +271,8 @@ namespace FrestLandingPage.Controllers.Api
         public string Title { get; set; } = string.Empty;
         public string? Label { get; set; }
         public string? Image { get; set; }
-        public string? Assignees { get; set; }
-        public string? AssigneeColors { get; set; }
+        public List<int>? AssigneeUserIds { get; set; }
+        public int? CreatedByUserId { get; set; }
         public DateTime? DueDate { get; set; }
         public string? Description { get; set; }
         public int ColumnId { get; set; }

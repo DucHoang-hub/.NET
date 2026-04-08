@@ -27,10 +27,21 @@ namespace FrestLandingPage.Controllers
                 .OrderBy(t => t.SortOrder)
                 .ToListAsync();
 
-            // Team Members from DB
-            ViewBag.TeamMembers = await _context.TeamMembers
-                .Where(t => t.IsActive)
-                .OrderBy(t => t.SortOrder)
+            // Team Members from Users table (TeamMembers merged into Users)
+            ViewBag.TeamMembers = await _context.Users
+                .Include(u => u.Role)
+                .Where(u => u.IsActive && !u.IsDeleted &&
+                    (u.Role!.Name == "Admin" || u.Role!.Name == "Manager" || u.Role!.Name == "Staff"))
+                .OrderBy(u => u.Id)
+                .Select(u => new
+                {
+                    u.Id,
+                    Name = u.FullName ?? u.Username,
+                    Role = u.JobTitle ?? u.Role!.Name,
+                    AvatarGradient = "linear-gradient(135deg, #7367f0 0%, #ce9ffc 100%)",
+                    AvatarUrl = u.AvatarUrl,
+                    Department = u.Department
+                })
                 .ToListAsync();
 
             // Pricing Plans (Home page) from DB

@@ -20,8 +20,8 @@ namespace FrestLandingPage.Models
         [StringLength(1000)]
         public string Description { get; set; } = string.Empty;
 
-        [StringLength(50)]
-        public string Category { get; set; } = string.Empty;
+        // Normalized: FK to Categories table (was: string Category)
+        public int? CategoryId { get; set; }
 
         [StringLength(500)]
         public string Image { get; set; } = string.Empty;
@@ -31,7 +31,8 @@ namespace FrestLandingPage.Models
 
         public int Stock { get; set; }
 
-        public int SKU { get; set; }
+        [StringLength(50)]
+        public string SKU { get; set; } = string.Empty;
 
         public int Qty { get; set; }
 
@@ -49,6 +50,22 @@ namespace FrestLandingPage.Models
 
         public double Rating { get; set; }
 
-        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+        public bool IsDeleted { get; set; } = false;
+
+        public int? CreatedBy { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        // Navigation
+        [ForeignKey("CategoryId")]
+        public virtual Category? Category { get; set; }
+
+        [ForeignKey("CreatedBy")]
+        public virtual User? Creator { get; set; }
+
+        public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+        public virtual ICollection<InvoiceItem> InvoiceItems { get; set; } = new List<InvoiceItem>();
     }
 }

@@ -9,6 +9,9 @@ namespace FrestLandingPage.Models
         [Key]
         public int Id { get; set; }
 
+        // FK to event owner/creator
+        public int? UserId { get; set; }
+
         [Required]
         [StringLength(200)]
         public string Title { get; set; } = string.Empty;
@@ -33,5 +36,11 @@ namespace FrestLandingPage.Models
         public string? Description { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        // Navigation
+        [ForeignKey("UserId")]
+        public virtual User? User { get; set; }
     }
 }

@@ -18,5 +18,7 @@ namespace FrestLandingPage.Models
 
         [ForeignKey("PermissionId")]
         public virtual Permission Permission { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

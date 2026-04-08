@@ -9,6 +9,9 @@ namespace FrestLandingPage.Models
         [Key]
         public int Id { get; set; }
 
+        // FK to mailbox owner
+        public int? UserId { get; set; }
+
         [Required]
         [StringLength(100)]
         public string Sender { get; set; } = string.Empty;
@@ -21,6 +24,19 @@ namespace FrestLandingPage.Models
         [StringLength(500)]
         public string? AvatarUrl { get; set; }
 
+        // Recipient info (for sent/compose emails)
+        [StringLength(100)]
+        public string? RecipientName { get; set; }
+
+        [StringLength(200)]
+        public string? RecipientEmail { get; set; }
+
+        [StringLength(200)]
+        public string? CcEmails { get; set; }
+
+        [StringLength(200)]
+        public string? BccEmails { get; set; }
+
         [Required]
         [StringLength(500)]
         public string Subject { get; set; } = string.Empty;
@@ -31,9 +47,6 @@ namespace FrestLandingPage.Models
         [Column(TypeName = "nvarchar(max)")]
         public string Body { get; set; } = string.Empty;
 
-        [StringLength(20)]
-        public string Time { get; set; } = string.Empty;
-
         public DateTime Date { get; set; } = DateTime.UtcNow;
 
         public bool IsUnread { get; set; } = true;
@@ -43,13 +56,17 @@ namespace FrestLandingPage.Models
         [StringLength(50)]
         public string Folder { get; set; } = "inbox";
 
-        // Comma-separated labels: "work,company,important,private"
-        [StringLength(200)]
-        public string Labels { get; set; } = string.Empty;
+        public bool IsDeleted { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        public DateTime? UpdatedAt { get; set; }
+
         // Navigation
+        [ForeignKey("UserId")]
+        public virtual User? User { get; set; }
+
         public virtual ICollection<EmailAttachment> Attachments { get; set; } = new List<EmailAttachment>();
+        public virtual ICollection<EmailLabel> EmailLabels { get; set; } = new List<EmailLabel>();
     }
 }

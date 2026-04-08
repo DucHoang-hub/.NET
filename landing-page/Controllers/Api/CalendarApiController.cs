@@ -88,6 +88,7 @@ namespace FrestLandingPage.Controllers.Api
         {
             var ev = new CalendarEvent
             {
+                UserId = dto.UserId,
                 Title = dto.Title,
                 StartDate = dto.Start,
                 EndDate = dto.End,
@@ -159,6 +160,7 @@ namespace FrestLandingPage.Controllers.Api
     // ===== DTO =====
     public class CalendarEventDto
     {
+        public int? UserId { get; set; }
         public string Title { get; set; } = string.Empty;
         public DateTime Start { get; set; }
         public DateTime End { get; set; }

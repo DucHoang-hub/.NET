@@ -9,6 +9,9 @@ namespace FrestLandingPage.Models
         [Key]
         public int Id { get; set; }
 
+        // Optional FK - null if anonymous visitor
+        public int? UserId { get; set; }
+
         [Required]
         [StringLength(100)]
         public string Name { get; set; } = string.Empty;
@@ -25,5 +28,11 @@ namespace FrestLandingPage.Models
         public bool IsRead { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        // Navigation
+        [ForeignKey("UserId")]
+        public virtual User? User { get; set; }
     }
 }

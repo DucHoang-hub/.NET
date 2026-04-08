@@ -9,17 +9,12 @@ namespace FrestLandingPage.Models
         [Key]
         public int Id { get; set; }
 
+        // Proper FK to Users (was: string CustomerName)
+        public int CustomerId { get; set; }
+
+        public int? ShippingAddressId { get; set; }
+
         public DateTime OrderDate { get; set; } = DateTime.UtcNow;
-
-        [Required]
-        [StringLength(100)]
-        public string CustomerName { get; set; } = string.Empty;
-
-        [StringLength(500)]
-        public string ShippingAddress { get; set; } = string.Empty;
-
-        [StringLength(20)]
-        public string? Phone { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
@@ -27,12 +22,28 @@ namespace FrestLandingPage.Models
         [StringLength(20)]
         public string Status { get; set; } = "Pending";
 
-        public int? UserId { get; set; }
+        [Column(TypeName = "nvarchar(max)")]
+        public string? Notes { get; set; }
 
-        [ForeignKey("UserId")]
-        public virtual User? User { get; set; }
+        public bool IsDeleted { get; set; } = false;
+
+        public int? CreatedBy { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
 
         // Navigation
+        [ForeignKey("CustomerId")]
+        public virtual User Customer { get; set; } = null!;
+
+        [ForeignKey("ShippingAddressId")]
+        public virtual Address? ShippingAddress { get; set; }
+
+        [ForeignKey("CreatedBy")]
+        public virtual User? Creator { get; set; }
+
         public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+        public virtual Invoice? Invoice { get; set; }
     }
 }

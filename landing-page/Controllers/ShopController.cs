@@ -16,15 +16,16 @@ namespace FrestLandingPage.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var products = await _context.Products.ToListAsync();
+            var products = await _context.Products
+                .Include(p => p.Category)
+                .ToListAsync();
             ViewBag.WishlistIds = _wishlist.Select(p => p.Id).ToList();
             return View(products);
         }
 
-        public async Task<IActionResult> ProductList()
+        public IActionResult ProductList()
         {
-            var products = await _context.Products.ToListAsync();
-            return View(products);
+            return View();
         }
 
         public IActionResult AddProduct()
@@ -131,27 +132,26 @@ namespace FrestLandingPage.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Create or find customer address
                 var order = new Order
                 {
                     OrderDate = DateTime.UtcNow,
-                    CustomerName = model.FullName,
-                    ShippingAddress = model.Address,
-                    Phone = model.Phone,
                     TotalAmount = _cart.Sum(c => c.TotalPrice),
-                    Status = "Pending"
+                    Status = "Pending",
+                    Notes = $"Guest: {model.FullName}, Phone: {model.Phone}, Address: {model.Address}",
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 _context.Orders.Add(order);
                 await _context.SaveChangesAsync();
 
-                // Add order items
+                // Add order items (no ProductName field; uses FK to Product)
                 foreach (var cartItem in _cart)
                 {
                     _context.OrderItems.Add(new OrderItem
                     {
                         OrderId = order.Id,
                         ProductId = cartItem.ProductId,
-                        ProductName = cartItem.ProductName,
                         Price = cartItem.Price,
                         Quantity = cartItem.Quantity
                     });
