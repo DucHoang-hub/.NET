@@ -6,10 +6,72 @@ class FleetDataManager {
         this.itemsPerPage = 6;
     }
 
+    getAuthHeaders() {
+        const token = localStorage.getItem('token') ||
+            localStorage.getItem('access_token') ||
+            sessionStorage.getItem('token');
+
+        if (token) {
+            return { Authorization: `Bearer ${token}` };
+        }
+
+        return {};
+    }
+
+    looksLikeMojibake(text) {
+        if (!text) return false;
+
+        return text.includes('Ã')
+            || text.includes('á»')
+            || text.includes('Ä')
+            || text.includes('Â')
+            || text.includes('Æ')
+            || text.includes('�');
+    }
+
+    normalizeText(text) {
+        if (typeof text !== 'string' || !this.looksLikeMojibake(text)) {
+            return text;
+        }
+
+        try {
+            return decodeURIComponent(escape(text));
+        } catch {
+            return text;
+        }
+    }
+
+    normalizeVehicle(vehicle) {
+        return {
+            ...vehicle,
+            vehicleId: this.normalizeText(vehicle.vehicleId),
+            name: this.normalizeText(vehicle.name),
+            location: this.normalizeText(vehicle.location),
+            startingRoute: this.normalizeText(vehicle.startingRoute),
+            endingRoute: this.normalizeText(vehicle.endingRoute),
+            destLocation: this.normalizeText(vehicle.destLocation),
+            status: this.normalizeText(vehicle.status)
+        };
+    }
+
     async loadVehicles() {
         try {
-            const response = await fetch('/Logistics/GetVehicles');
-            this.vehicles = await response.json();
+            const response = await fetch('/api/v1/logistics/vehicles', {
+                headers: this.getAuthHeaders(),
+                credentials: 'include'
+            });
+
+            if (response.status === 401) {
+                console.warn('Unauthorized request. Please sign in first.');
+                return [];
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const rawVehicles = await response.json();
+            this.vehicles = rawVehicles.map(v => this.normalizeVehicle(v));
             this.renderTable();
             this.renderPagination();
             return this.vehicles;
@@ -141,9 +203,16 @@ class FleetDataManager {
         if (!confirm('Bạn có chắc chắn muốn xóa xe này?')) return;
 
         try {
-            const response = await fetch(`/Logistics/DeleteVehicle/${id}`, {
-                method: 'DELETE'
+            const response = await fetch(`/api/v1/logistics/vehicles/${id}`, {
+                method: 'DELETE',
+                headers: this.getAuthHeaders(),
+                credentials: 'include'
             });
+
+            if (response.status === 401) {
+                alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+                return;
+            }
 
             if (response.ok) {
                 await this.loadVehicles();
@@ -159,9 +228,9 @@ class FleetDataManager {
 
     searchVehicles(query) {
         const filtered = this.vehicles.filter(v => 
-            v.vehicleId.toLowerCase().includes(query.toLowerCase()) ||
-            v.name.toLowerCase().includes(query.toLowerCase()) ||
-            v.location.toLowerCase().includes(query.toLowerCase())
+            (v.vehicleId || '').toLowerCase().includes(query.toLowerCase()) ||
+            (v.name || '').toLowerCase().includes(query.toLowerCase()) ||
+            (v.location || '').toLowerCase().includes(query.toLowerCase())
         );
         
         const tbody = document.querySelector('.fleet-table tbody');

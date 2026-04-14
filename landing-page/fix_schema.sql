@@ -304,12 +304,31 @@ GO
 -- 5. ALTER Emails TABLE
 -- ============================================================
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Emails' AND COLUMN_NAME = 'UserId')
+    ALTER TABLE Emails ADD UserId INT NULL;
+GO
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Emails' AND COLUMN_NAME = 'IsDeleted')
     ALTER TABLE Emails ADD IsDeleted BIT NOT NULL DEFAULT 0;
 GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Emails' AND COLUMN_NAME = 'UpdatedAt')
     ALTER TABLE Emails ADD UpdatedAt DATETIME2 NULL;
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Emails_UserId' AND object_id = OBJECT_ID('Emails'))
+BEGIN
+    CREATE INDEX IX_Emails_UserId ON Emails(UserId);
+    PRINT 'Added IX_Emails_UserId';
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Emails_Users_UserId')
+BEGIN
+    ALTER TABLE Emails ADD CONSTRAINT FK_Emails_Users_UserId
+        FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE SET NULL;
+    PRINT 'Added FK_Emails_Users_UserId';
+END
 GO
 
 -- 6. ALTER KanbanTasks TABLE

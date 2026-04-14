@@ -386,7 +386,13 @@
                         }
                     }, 3000);
                 } else {
-                    alert("Có lỗi xảy ra. Vui lòng thử lại.");
+                    var message = data.message || "Có lỗi xảy ra. Vui lòng thử lại.";
+                    alert(message);
+
+                    if (message.toLowerCase().includes('login')) {
+                        var returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+                        window.location.href = '/Account/Login?returnUrl=' + returnUrl;
+                    }
                 }
             })
             .catch(error => console.error('Error toggling wishlist:', error));

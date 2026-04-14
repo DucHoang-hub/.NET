@@ -2,6 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FrestLandingPage.Data;
 using FrestLandingPage.Models;
+// Thêm các thư viện cho JWT
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace FrestLandingPage.Controllers.Api
 {
@@ -10,10 +15,13 @@ namespace FrestLandingPage.Controllers.Api
     public class AuthApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public AuthApiController(ApplicationDbContext context)
+        // Bổ sung IConfiguration vào constructor
+        public AuthApiController(ApplicationDbContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -51,9 +59,43 @@ namespace FrestLandingPage.Controllers.Api
                     .ToListAsync();
             }
 
+            // ================= TẠO JWT TOKEN =================
+            var authClaims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            };
+
+            if (user.Role != null)
+                authClaims.Add(new Claim(ClaimTypes.Role, user.Role.Name));
+
+            // Có thể add cả permissions vào Claims nếu muốn dùng Policy dựa trên Permission sau này
+            foreach (var perm in permissions)
+            {
+                authClaims.Add(new Claim("Permission", perm));
+            }
+
+            var jwtSettings = _configuration.GetSection("Jwt");
+            var secretKey = jwtSettings["Key"] ?? "FrestSuperSecretKey_PhaiDuDaiMoiBaoMat_2026";
+            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+
+            var token = new JwtSecurityToken(
+                issuer: jwtSettings["Issuer"],
+                audience: jwtSettings["Audience"],
+                expires: DateTime.UtcNow.AddHours(12), // Token sống trong 12 tiếng
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+            );
+
+            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+            // =================================================
+
             return Ok(new
             {
                 message = "Login successful",
+                token = tokenString, // Trả token về cho Frontend
                 user = new
                 {
                     user.Id,

@@ -3,6 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (() => {
+            try {
+                const raw = localStorage.getItem('frest.ui.settings.v1');
+                if (!raw) {
+                    return;
+                }
+
+                const settings = JSON.parse(raw);
+                const theme = settings?.theme === 'dark' ? 'dark' : 'light';
+                const language = settings?.language === 'vi' ? 'vi' : 'en';
+
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-language', language);
+                document.documentElement.setAttribute('lang', language);
+            } catch {
+                // Ignore localStorage read errors.
+            }
+        })();
+    </script>
     <meta name="description" content="Frest Admin Template - Authentication" />
     <title>@ViewData["Title"] - Frest</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,8 +30,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
 </head>
 <body class="auth-page">
+    <div class="auth-global-settings" aria-label="Global settings">
+        <button type="button" class="auth-setting-btn" aria-label="Language settings" data-language-trigger>
+            <i class="fas fa-globe"></i>
+        </button>
+        <button type="button" class="auth-setting-btn" aria-label="Theme settings" data-theme-trigger>
+            <i class="fas fa-sun"></i>
+        </button>
+    </div>
+
     <!-- Background Decorations -->
     <div class="auth-bg">
         <div class="bg-circle bg-circle-1"></div>
@@ -38,6 +68,7 @@
         </div>
     </div>
 
+    <script src="~/js/settings.js" asp-append-version="true"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

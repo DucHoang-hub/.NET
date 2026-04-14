@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using FrestLandingPage.Data;
+// Thêm thư viện BCrypt
+using BCrypt.Net; 
+using System.Security.Claims;
 
 namespace FrestLandingPage.Controllers
 {
@@ -21,14 +26,15 @@ namespace FrestLandingPage.Controllers
 
         // POST: /Account/Login
         [HttpPost]
-        public async Task<IActionResult> Login(string email, string password, bool rememberMe)
+        public async Task<IActionResult> Login(string email, string password, bool rememberMe, string? returnUrl = null)
         {
-            var passwordHash = HashPassword(password);
+            // 1. Tìm user theo Email và trạng thái IsActive trước
             var user = await _context.Users
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.Email == email && u.PasswordHash == passwordHash && u.IsActive);
+                .FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
 
-            if (user == null)
+            // 2. Dùng BCrypt.Verify để kiểm tra mật khẩu
+            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             {
                 ViewBag.Error = "Invalid email or password!";
                 return View();
@@ -38,7 +44,40 @@ namespace FrestLandingPage.Controllers
             user.LastLoginAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email)
+            };
+
+            if (user.Role != null)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, user.Role.Name));
+            }
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal,
+                new AuthenticationProperties
+                {
+                    IsPersistent = rememberMe,
+                    ExpiresUtc = rememberMe
+                        ? DateTimeOffset.UtcNow.AddDays(14)
+                        : DateTimeOffset.UtcNow.AddHours(8),
+                    AllowRefresh = true
+                });
+
             TempData["Success"] = "Login successful!";
+
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
             return RedirectToAction("Index", "Dashboard");
         }
 
@@ -71,7 +110,8 @@ namespace FrestLandingPage.Controllers
             {
                 Username = username,
                 Email = email,
-                PasswordHash = HashPassword(password),
+                // Dùng BCrypt để mã hóa mật khẩu khi đăng ký
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
                 IsActive = true,
                 RoleId = userRole?.Id,
                 CreatedAt = DateTime.UtcNow
@@ -130,19 +170,14 @@ namespace FrestLandingPage.Controllers
                 return View();
             }
 
-            user.PasswordHash = HashPassword(newPassword);
+            // Dùng BCrypt để mã hóa mật khẩu mới
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Password has been reset successfully!";
             return RedirectToAction("Login");
         }
-
-        private static string HashPassword(string password)
-        {
-            using var sha = System.Security.Cryptography.SHA256.Create();
-            var bytes = System.Text.Encoding.UTF8.GetBytes(password + "FrestSalt2024");
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
-        }
+        
+        // Hàm HashPassword cũ bằng SHA256 đã được xóa bỏ
     }
 }

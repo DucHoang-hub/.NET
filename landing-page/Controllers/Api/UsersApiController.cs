@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FrestLandingPage.Data;
 using FrestLandingPage.Models;
+// Thêm thư viện BCrypt
+using BCrypt.Net;
 
 namespace FrestLandingPage.Controllers.Api
 {
@@ -171,7 +173,8 @@ namespace FrestLandingPage.Controllers.Api
             {
                 Username = username,
                 Email = dto.Email,
-                PasswordHash = BCryptHash(dto.Password ?? "Password123"),
+                // Dùng thư viện BCrypt.Net.BCrypt thật sự
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password ?? "Password123"),
                 FullName = dto.FullName,
                 Phone = dto.Phone,
                 Company = dto.Company,
@@ -259,15 +262,8 @@ namespace FrestLandingPage.Controllers.Api
 
             return Ok(new { data = roles });
         }
-
-        // Simple hash (in production use BCrypt properly)
-        private string BCryptHash(string password)
-        {
-            using var sha = System.Security.Cryptography.SHA256.Create();
-            var bytes = System.Text.Encoding.UTF8.GetBytes(password);
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
-        }
+        
+        // Hàm BCryptHash đã được xóa
     }
 
     // ===== User DTOs =====

@@ -45,6 +45,10 @@ namespace FrestLandingPage.Data
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<Shipment> Shipments { get; set; }
 
+        //===== Shopping Cart & Wishlist =====
+        public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<WishlistItem> WishlistItems { get; set; }
+
         // ===== Landing Page / CMS =====
         public DbSet<Feature> Features { get; set; }
         public DbSet<Testimonial> Testimonials { get; set; }

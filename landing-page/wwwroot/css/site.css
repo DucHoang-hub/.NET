@@ -299,6 +299,8 @@ img { max-width: 100%; height: auto; }
     display: flex;
     align-items: center;
     justify-content: center;
+    border: none;
+    background: transparent;
     border-radius: var(--radius-sm);
     cursor: pointer;
     color: var(--text-secondary);

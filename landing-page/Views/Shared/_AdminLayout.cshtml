@@ -3,6 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (() => {
+            try {
+                const raw = localStorage.getItem('frest.ui.settings.v1');
+                if (!raw) {
+                    return;
+                }
+
+                const settings = JSON.parse(raw);
+                const theme = settings?.theme === 'dark' ? 'dark' : 'light';
+                const language = settings?.language === 'vi' ? 'vi' : 'en';
+
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-language', language);
+                document.documentElement.setAttribute('lang', language);
+            } catch {
+                // Ignore localStorage read errors.
+            }
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>@ViewData["Title"] - Frest Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,6 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="admin-body">
@@ -279,14 +300,15 @@
                 </button>
                 <div class="topbar-search">
                     <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search (Ctrl+/)" id="topbarSearch" />
+                    <input type="text" placeholder="Search (Ctrl+/)" id="topbarSearch" aria-label="Global search" aria-controls="topbarSearchDropdown" />
+                    <div id="topbarSearchDropdown" class="topbar-search-dropdown" role="listbox"></div>
                 </div>
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn" title="Language">
+                <button class="topbar-icon-btn" id="topbarLanguageBtn" title="Language" aria-label="Language settings" data-language-trigger>
                     <i class="fas fa-globe"></i>
                 </button>
-                <button class="topbar-icon-btn" title="Theme">
+                <button class="topbar-icon-btn" id="topbarThemeBtn" title="Theme" aria-label="Theme settings" data-theme-trigger>
                     <i class="fas fa-sun"></i>
                 </button>
                 <button class="topbar-icon-btn" title="Grid">
@@ -316,6 +338,7 @@
     <!-- Sidebar Overlay (mobile) -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
+    <script src="~/js/settings.js" asp-append-version="true"></script>
     <script src="~/js/admin.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

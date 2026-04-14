@@ -295,18 +295,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- Theme Toggle ---
-    const themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            const icon = themeToggle.querySelector('i');
-            if (icon.classList.contains('fa-sun')) {
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-            } else {
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-            }
-        });
-    }
 });

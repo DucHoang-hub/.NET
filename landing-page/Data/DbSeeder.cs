@@ -1,5 +1,6 @@
 using FrestLandingPage.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 
 namespace FrestLandingPage.Data
 {
@@ -163,11 +164,118 @@ namespace FrestLandingPage.Data
                     await context.SaveChangesAsync();
                     Console.WriteLine("✅ Shipments seeded successfully!");
                 }
+
+                await RepairLogisticsTextEncodingAsync(context);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"⚠️ Seeding skipped or partial: {ex.Message}");
             }
+        }
+
+        private static async Task RepairLogisticsTextEncodingAsync(ApplicationDbContext context)
+        {
+            var hasChanges = false;
+
+            var vehicles = await context.Vehicles.ToListAsync();
+            foreach (var vehicle in vehicles)
+            {
+                hasChanges |= NormalizeVehicleText(vehicle);
+            }
+
+            var shipments = await context.Shipments.ToListAsync();
+            foreach (var shipment in shipments)
+            {
+                hasChanges |= NormalizeShipmentText(shipment);
+            }
+
+            if (hasChanges)
+            {
+                await context.SaveChangesAsync();
+                Console.WriteLine("✅ Logistics text encoding repaired.");
+            }
+        }
+
+        private static bool NormalizeVehicleText(Vehicle vehicle)
+        {
+            var changed = false;
+
+            changed |= AssignNormalizedIfChanged(vehicle.Location, normalized => vehicle.Location = normalized);
+            changed |= AssignNormalizedIfChanged(vehicle.StartingRoute, normalized => vehicle.StartingRoute = normalized);
+            changed |= AssignNormalizedIfChanged(vehicle.EndingRoute, normalized => vehicle.EndingRoute = normalized);
+            changed |= AssignNormalizedIfChanged(vehicle.DestLocation, normalized => vehicle.DestLocation = normalized);
+            changed |= AssignNormalizedIfChanged(vehicle.Status, normalized => vehicle.Status = normalized);
+
+            if (changed)
+            {
+                vehicle.UpdatedAt = DateTime.UtcNow;
+            }
+
+            return changed;
+        }
+
+        private static bool NormalizeShipmentText(Shipment shipment)
+        {
+            var changed = false;
+
+            changed |= AssignNormalizedIfChanged(shipment.Description, normalized => shipment.Description = normalized);
+            changed |= AssignNormalizedIfChanged(shipment.Origin, normalized => shipment.Origin = normalized);
+            changed |= AssignNormalizedIfChanged(shipment.Destination, normalized => shipment.Destination = normalized);
+            changed |= AssignNormalizedIfChanged(shipment.Status, normalized => shipment.Status = normalized);
+
+            return changed;
+        }
+
+        private static bool AssignNormalizedIfChanged(string value, Action<string> assign)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            var normalized = FixMojibakeText(value);
+            if (string.Equals(value, normalized, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            assign(normalized);
+            return true;
+        }
+
+        private static string FixMojibakeText(string input)
+        {
+            if (!LooksLikeMojibake(input))
+            {
+                return input;
+            }
+
+            try
+            {
+                var latin1Bytes = Encoding.GetEncoding("ISO-8859-1").GetBytes(input);
+                var decoded = Encoding.UTF8.GetString(latin1Bytes);
+
+                if (!string.IsNullOrWhiteSpace(decoded) && !LooksLikeMojibake(decoded))
+                {
+                    return decoded;
+                }
+            }
+            catch
+            {
+                // Keep original text if decode fails.
+            }
+
+            return input;
+        }
+
+        private static bool LooksLikeMojibake(string text)
+        {
+            return text.Contains("Ã", StringComparison.Ordinal)
+                || text.Contains("á»", StringComparison.Ordinal)
+                || text.Contains("Ä", StringComparison.Ordinal)
+                || text.Contains("Â", StringComparison.Ordinal)
+                || text.Contains("Æ", StringComparison.Ordinal)
+                || text.Contains("�", StringComparison.Ordinal);
         }
     }
 }

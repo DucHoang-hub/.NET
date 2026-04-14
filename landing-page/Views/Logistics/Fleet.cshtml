@@ -621,6 +621,18 @@
         // ─── VEHICLE DATA FROM API ──────────────────────────────
         let vehicleData = [];
 
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token') ||
+                localStorage.getItem('access_token') ||
+                sessionStorage.getItem('token');
+
+            if (token) {
+                return { Authorization: `Bearer ${token}` };
+            }
+
+            return {};
+        }
+
         // Load vehicles from API
         async function loadVehicles() {
             try {
@@ -652,26 +664,25 @@
                     FleetState_fitBounds(bounds);
                 };
 
-                // Update stats
-                updateStats();
+                // Update stats from normalized vehicle data.
+                updateStatsFromVehicles(vehicles);
             } catch (error) {
                 console.error('Error loading vehicles:', error);
             }
         }
 
-        // Update statistics
-        async function updateStats() {
-            try {
-                const response = await fetch('/Logistics/GetDashboardStats');
-                const stats = await response.json();
-                
-                document.querySelector('.stats-row .stat-card:nth-child(1) h3').textContent = stats.totalVehicles;
-                document.querySelector('.stats-row .stat-card:nth-child(2) h3').textContent = stats.onRoute;
-                document.querySelector('.stats-row .stat-card:nth-child(3) h3').textContent = stats.loading + stats.unloading;
-                document.querySelector('.stats-row .stat-card:nth-child(4) h3').textContent = stats.waiting;
-            } catch (error) {
-                console.error('Error loading stats:', error);
-            }
+        // Update statistics from already-normalized vehicles.
+        function updateStatsFromVehicles(vehicles) {
+            const totalVehicles = vehicles.length;
+            const onRoute = vehicles.filter(v => v.status === 'Đang vận chuyển').length;
+            const loading = vehicles.filter(v => v.status === 'Đang tải hàng').length;
+            const unloading = vehicles.filter(v => v.status === 'Đang dỡ hàng').length;
+            const waiting = vehicles.filter(v => v.status === 'Đang chờ').length;
+
+            document.querySelector('.stats-row .stat-card:nth-child(1) h3').textContent = totalVehicles;
+            document.querySelector('.stats-row .stat-card:nth-child(2) h3').textContent = onRoute;
+            document.querySelector('.stats-row .stat-card:nth-child(3) h3').textContent = loading + unloading;
+            document.querySelector('.stats-row .stat-card:nth-child(4) h3').textContent = waiting;
         }
 
         // Search functionality
