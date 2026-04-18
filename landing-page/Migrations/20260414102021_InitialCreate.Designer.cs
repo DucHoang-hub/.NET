@@ -13,7 +13,8 @@ namespace FrestLandingPage.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20260414102021_InitialCreate")]
-    partial class InitialCreate
+    // partial class InitialCreate
+    partial class InitialCreate_20260414102021
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

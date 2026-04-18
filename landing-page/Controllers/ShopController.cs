@@ -314,6 +314,9 @@ namespace FrestLandingPage.Controllers
                 return Json(new { success = false, message = "Không thể xử lý đơn hàng. Vui lòng thử lại." });
             }
         }
-
+        // public IActionResult Wishlist()
+        // {
+        //     return View(_wishlist);
+        // }
     }
 }

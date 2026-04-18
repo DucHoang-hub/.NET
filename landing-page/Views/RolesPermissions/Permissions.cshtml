@@ -1,0 +1,376 @@
+@model FrestLandingPage.ViewModels.PermissionsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Permissions List";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/roles-permissions.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h4>Permissions List</h4>
+    <p>Each category (Basic, Professional, and Business) includes the four predefined roles shown below.</p>
+</div>
+
+<div class="rp-table-card">
+    <div class="rp-toolbar">
+        <div class="rp-toolbar-left">
+            <select class="rp-select" id="pageSizeSelect">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+        <div class="rp-toolbar-right">
+            <input type="text" class="rp-search" id="searchPermInput" placeholder="Search.." />
+            <button class="btn-primary" id="btnOpenPermissionModal">Add Permission</button>
+        </div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table class="rp-table" id="permissionsTable">
+            <thead>
+                <tr>
+                    <th>NAME ⇅</th>
+                    <th>ASSIGNED TO</th>
+                    <th>CREATED DATE</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var perm in Model.Permissions)
+                {
+                    <tr class="perm-row" data-perm-id="@perm.Id">
+                        <td>@perm.Name</td>
+                        <td>
+                            @foreach (var roleName in perm.AssignedRoles)
+                            {
+                                var badgeClass = roleName switch
+                                {
+                                    "Administrator" => "bg-primary-soft",
+                                    "Manager" => "bg-warning-soft",
+                                    "Users" => "bg-success-soft",
+                                    "Support" => "bg-info-soft",
+                                    "Restricted User" => "bg-danger-soft",
+                                    _ => "bg-primary-soft"
+                                };
+                                <span class="assigned-badge @badgeClass">@roleName.ToUpper()</span>
+                            }
+                        </td>
+                        <td>@perm.CreatedAt.ToString("dd MMM yyyy, h:mm tt")</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn btn-edit-perm"><i class="far fa-edit"></i></button>
+                                <button class="action-btn btn-delete-perm"><i class="far fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="rp-pagination-wrapper">
+        <div class="rp-pagination-info" id="paginationInfo"></div>
+        <div class="rp-pagination" id="paginationControls"></div>
+    </div>
+</div>
+
+<!-- Add New Permission Modal Overlay -->
+<div class="rp-modal-overlay" id="addPermissionModalOverlay">
+    <div class="rp-modal" style="max-width: 500px;">
+        <button class="rp-modal-close" id="btnClosePermissionModal"><i class="fas fa-times"></i></button>
+        <div class="rp-modal-header">
+            <h3>Add New Permission</h3>
+            <p>Permissions you may use and assign to your users.</p>
+        </div>
+        
+        <form id="addPermissionForm">
+            <div class="rp-form-group">
+                <label class="rp-form-label">PERMISSION NAME</label>
+                <input type="text" class="rp-form-input" id="newPermissionName" placeholder="Enter a permission name" required />
+            </div>
+
+            <div class="rp-form-group">
+                <label class="rp-checkbox-label" style="margin-left: 0; color: var(--text-primary);">
+                    <input type="checkbox" id="corePermissionCheckbox" /> Set as core permission
+                </label>
+            </div>
+
+            <div class="rp-modal-actions" style="margin-top: 24px;">
+                <button type="submit" class="btn-primary">Create Permission</button>
+                <button type="button" class="btn-secondary" id="btnCancelPermissionModal">Discard</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Permission Modal Overlay -->
+<div class="rp-modal-overlay" id="editPermissionModalOverlay">
+    <div class="rp-modal" style="max-width: 500px;">
+        <button class="rp-modal-close" id="btnCloseEditPermissionModal"><i class="fas fa-times"></i></button>
+        <div class="rp-modal-header">
+            <h3>Edit Permission</h3>
+            <p>Edit permission as per your requirements.</p>
+        </div>
+        
+        <div class="alert-warning" style="background: rgba(255, 159, 67, 0.12); color: #ff9f43; padding: 16px; border-radius: 6px; margin-bottom: 24px;">
+            <p style="margin: 0; font-weight: 500; font-size: 0.938rem; margin-bottom: 4px;">Warning</p>
+            <p style="margin: 0; font-size: 0.813rem;">By editing the permission name, you might break the system permissions functionality. Please ensure you're absolutely certain before proceeding.</p>
+        </div>
+
+        <form id="editPermissionForm">
+            <div class="rp-form-group" style="margin-bottom: 8px;">
+                <label class="rp-form-label">PERMISSION NAME</label>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                <input type="text" class="rp-form-input" id="editPermissionNameInput" required style="flex: 1;" />
+                <button type="submit" class="btn-primary" style="white-space: nowrap;">Update</button>
+            </div>
+
+            <div class="rp-form-group" style="margin-top: 8px;">
+                <label class="rp-checkbox-label" style="margin-left: 0; color: var(--text-primary);">
+                    <input type="checkbox" id="editCorePermissionCheckbox" /> Set as core permission
+                </label>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // === Pagination Elements ===
+            const searchInput = document.getElementById('searchPermInput');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const paginationControls = document.getElementById('paginationControls');
+            const permTableBody = document.querySelector('#permissionsTable tbody');
+            const allRows = Array.from(permTableBody.querySelectorAll('.perm-row'));
+
+            let currentPage = 1;
+            let pageSize = parseInt(pageSizeSelect.value);
+
+            // === Get filtered rows ===
+            function getFilteredRows() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                return allRows.filter(row => {
+                    if (row.style.display === 'none' && row.dataset.deleted) return false;
+                    const text = row.querySelector('td:first-child').textContent.toLowerCase();
+                    return text.includes(searchTerm);
+                });
+            }
+
+            // Get live rows (not deleted)
+            function getLiveRows() {
+                return allRows.filter(row => !row.dataset.deleted);
+            }
+
+            // === Render pagination ===
+            function renderPage() {
+                const filteredRows = getFilteredRows();
+                const totalItems = filteredRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+
+                if (currentPage > totalPages) currentPage = totalPages;
+                if (currentPage < 1) currentPage = 1;
+
+                const startIdx = (currentPage - 1) * pageSize;
+                const endIdx = Math.min(startIdx + pageSize, totalItems);
+
+                // Hide all live rows, then show current page
+                getLiveRows().forEach(row => row.style.display = 'none');
+                for (let i = startIdx; i < endIdx; i++) {
+                    filteredRows[i].style.display = '';
+                }
+
+                // Update info
+                if (totalItems === 0) {
+                    paginationInfo.textContent = 'No entries found';
+                } else {
+                    paginationInfo.textContent = `Showing ${startIdx + 1} to ${endIdx} of ${totalItems} entries`;
+                }
+
+                // Build pagination buttons
+                paginationControls.innerHTML = '';
+
+                // Previous
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'rp-page-btn';
+                prevBtn.textContent = 'Previous';
+                prevBtn.disabled = currentPage === 1;
+                prevBtn.addEventListener('click', () => { currentPage--; renderPage(); });
+                paginationControls.appendChild(prevBtn);
+
+                // Page numbers (max 5 visible)
+                const maxVisible = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+                if (endPage - startPage < maxVisible - 1) {
+                    startPage = Math.max(1, endPage - maxVisible + 1);
+                }
+
+                if (startPage > 1) {
+                    const firstBtn = document.createElement('button');
+                    firstBtn.className = 'rp-page-btn';
+                    firstBtn.textContent = '1';
+                    firstBtn.addEventListener('click', () => { currentPage = 1; renderPage(); });
+                    paginationControls.appendChild(firstBtn);
+                    if (startPage > 2) {
+                        const dots = document.createElement('span');
+                        dots.className = 'rp-page-dots';
+                        dots.textContent = '...';
+                        paginationControls.appendChild(dots);
+                    }
+                }
+
+                for (let p = startPage; p <= endPage; p++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.className = 'rp-page-btn' + (p === currentPage ? ' active' : '');
+                    pageBtn.textContent = p;
+                    pageBtn.addEventListener('click', () => { currentPage = p; renderPage(); });
+                    paginationControls.appendChild(pageBtn);
+                }
+
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        const dots = document.createElement('span');
+                        dots.className = 'rp-page-dots';
+                        dots.textContent = '...';
+                        paginationControls.appendChild(dots);
+                    }
+                    const lastBtn = document.createElement('button');
+                    lastBtn.className = 'rp-page-btn';
+                    lastBtn.textContent = totalPages;
+                    lastBtn.addEventListener('click', () => { currentPage = totalPages; renderPage(); });
+                    paginationControls.appendChild(lastBtn);
+                }
+
+                // Next
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'rp-page-btn';
+                nextBtn.textContent = 'Next';
+                nextBtn.disabled = currentPage === totalPages;
+                nextBtn.addEventListener('click', () => { currentPage++; renderPage(); });
+                paginationControls.appendChild(nextBtn);
+            }
+
+            // === Event listeners ===
+            pageSizeSelect.addEventListener('change', function() {
+                pageSize = parseInt(this.value);
+                currentPage = 1;
+                renderPage();
+            });
+
+            searchInput.addEventListener('input', function() {
+                currentPage = 1;
+                renderPage();
+            });
+
+            // Initial render
+            renderPage();
+
+            // === Add Permission Modal ===
+            const modalOverlay = document.getElementById('addPermissionModalOverlay');
+            const btnOpen = document.getElementById('btnOpenPermissionModal');
+            const btnClose = document.getElementById('btnClosePermissionModal');
+            const btnCancel = document.getElementById('btnCancelPermissionModal');
+            const permForm = document.getElementById('addPermissionForm');
+
+            function openModal() {
+                modalOverlay.classList.add('active');
+            }
+            
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                permForm.reset();
+            }
+
+            btnOpen.addEventListener('click', openModal);
+            btnClose.addEventListener('click', closeModal);
+            btnCancel.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if(e.target === modalOverlay) closeModal();
+            });
+
+            // Handle Add Permission Form Submit
+            permForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const permName = document.getElementById('newPermissionName').value.trim();
+                if (permName) {
+                    const today = new Date();
+                    const dateString = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + today.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                    
+                    const newRow = document.createElement('tr');
+                    newRow.className = 'perm-row';
+                    newRow.innerHTML = `
+                        <td>${permName}</td>
+                        <td>
+                            <span class="assigned-badge bg-primary-soft">ADMINISTRATOR</span>
+                        </td>
+                        <td>${dateString}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn btn-edit-perm"><i class="far fa-edit"></i></button>
+                                <button class="action-btn btn-delete-perm"><i class="far fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    permTableBody.appendChild(newRow);
+                    allRows.push(newRow);
+                    renderPage();
+                }
+                closeModal();
+            });
+
+            // === Edit & Delete logic ===
+            let currentEditingRow = null;
+            const editModalOverlay = document.getElementById('editPermissionModalOverlay');
+            
+            function closeEditModal() {
+                editModalOverlay.classList.remove('active');
+                currentEditingRow = null;
+            }
+
+            document.getElementById('btnCloseEditPermissionModal').addEventListener('click', closeEditModal);
+            editModalOverlay.addEventListener('click', (e) => {
+                if(e.target === editModalOverlay) closeEditModal();
+            });
+
+            permTableBody.addEventListener('click', function(e) {
+                const tr = e.target.closest('tr');
+                if (!tr) return;
+
+                // Trash icon clicked
+                if (e.target.closest('.btn-delete-perm') || e.target.closest('.fa-trash-alt')) {
+                    if (confirm('Are you sure you want to delete this permission?')) {
+                        tr.dataset.deleted = 'true';
+                        tr.style.display = 'none';
+                        renderPage();
+                    }
+                }
+
+                // Edit icon clicked
+                if (e.target.closest('.btn-edit-perm') || e.target.closest('.fa-edit')) {
+                    currentEditingRow = tr;
+                    const currentName = tr.querySelector('td:first-child').textContent.trim();
+                    document.getElementById('editPermissionNameInput').value = currentName;
+                    editModalOverlay.classList.add('active');
+                }
+            });
+
+            // Handle Edit Form Submit
+            document.getElementById('editPermissionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const newName = document.getElementById('editPermissionNameInput').value.trim();
+                if (newName && currentEditingRow) {
+                    currentEditingRow.querySelector('td:first-child').textContent = newName;
+                }
+                closeEditModal();
+            });
+        });
+    </script>
+}

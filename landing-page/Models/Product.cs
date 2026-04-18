@@ -54,6 +54,7 @@ namespace FrestLandingPage.Models
 
         public int? CreatedBy { get; set; }
 
+        [Column("CreatedDate")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? UpdatedAt { get; set; }

@@ -1,0 +1,256 @@
+@model FrestLandingPage.ViewModels.AccountSettingsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Account Settings";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+}
+
+<div class="account-breadcrumb">
+    <a href="#">Account Settings</a> / <span>Account</span>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success" style="background: rgba(40, 199, 111, 0.12); color: #28c76f; padding: 12px 20px; border-radius: 6px; margin-bottom: 16px; font-size: 0.875rem;">
+        <i class="fas fa-check-circle"></i> @TempData["Success"]
+    </div>
+}
+
+<!-- Tabs -->
+<div class="account-tabs">
+    <button class="account-tab active" data-tab="account"><i class="fas fa-user"></i> Account</button>
+    <button class="account-tab" data-tab="security"><i class="fas fa-lock"></i> Security</button>
+    <button class="account-tab" data-tab="billing"><i class="fas fa-file-invoice-dollar"></i> Billing & Plans</button>
+    <button class="account-tab" data-tab="notifications"><i class="fas fa-bell"></i> Notifications</button>
+</div>
+
+<!-- ==================== ACCOUNT TAB ==================== -->
+<div class="account-tab-content active" id="tab-account">
+    <div class="as-card">
+        <h5 class="as-card-title">Profile Details</h5>
+        <div class="profile-details-header">
+            <div class="profile-avatar">
+                @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                {
+                    <img src="@Model.AvatarUrl" alt="@Model.FirstName" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                }
+                else
+                {
+                    <i class="fas fa-user"></i>
+                }
+            </div>
+            <div class="profile-actions">
+                <div class="btn-row">
+                    <button class="btn-upload">Upload new photo</button>
+                    <button class="btn-reset">Reset</button>
+                </div>
+                <span class="help-text">Allowed JPG, GIF or PNG. Max size of 800K</span>
+            </div>
+        </div>
+
+        <form method="post" asp-action="AccountSettings" asp-controller="Pages">
+            <div class="as-form-grid">
+                <div class="as-form-group">
+                    <label>FIRST NAME</label>
+                    <input type="text" name="FirstName" value="@Model.FirstName" />
+                </div>
+                <div class="as-form-group">
+                    <label>LAST NAME</label>
+                    <input type="text" name="LastName" value="@Model.LastName" />
+                </div>
+                <div class="as-form-group">
+                    <label>E-MAIL</label>
+                    <input type="email" name="Email" value="@Model.Email" />
+                </div>
+                <div class="as-form-group">
+                    <label>ORGANIZATION</label>
+                    <input type="text" name="Company" value="@Model.Company" />
+                </div>
+                <div class="as-form-group">
+                    <label>PHONE NUMBER</label>
+                    <input type="text" name="Phone" value="@Model.Phone" />
+                </div>
+                <div class="as-form-group">
+                    <label>ADDRESS</label>
+                    <input type="text" name="Address" value="@Model.Address" />
+                </div>
+                <div class="as-form-group">
+                    <label>STATE</label>
+                    <input type="text" name="State" value="@Model.State" />
+                </div>
+                <div class="as-form-group">
+                    <label>ZIP CODE</label>
+                    <input type="text" name="PostalCode" value="@Model.PostalCode" />
+                </div>
+                <div class="as-form-group">
+                    <label>COUNTRY</label>
+                    <select name="Country">
+                        <option value="">Select</option>
+                        @foreach (var c in new[] { "Vietnam", "USA", "UK", "Japan", "Korea", "China" })
+                        {
+                            if (Model.Country == c)
+                            {
+                                <option value="@c" selected>@c</option>
+                            }
+                            else
+                            {
+                                <option value="@c">@c</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="as-form-group">
+                    <label>LANGUAGE</label>
+                    <select>
+                        <option>Select Language</option>
+                        <option selected>English</option>
+                        <option>Vietnamese</option>
+                        <option>Japanese</option>
+                    </select>
+                </div>
+                <div class="as-form-group">
+                    <label>TIMEZONE</label>
+                    <select>
+                        <option>Select Timezone</option>
+                        <option selected>(GMT+07:00) Bangkok, Hanoi, Jakarta</option>
+                        <option>(GMT-08:00) Pacific Time</option>
+                    </select>
+                </div>
+                <div class="as-form-group">
+                    <label>CURRENCY</label>
+                    <select>
+                        <option>Select Currency</option>
+                        <option selected>VND</option>
+                        <option>USD</option>
+                        <option>EUR</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="as-form-actions">
+                <button type="submit" class="btn-save">Save Changes</button>
+                <button type="reset" class="btn-cancel">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Delete Account -->
+    <div class="delete-account-card">
+        <h4>Delete Account</h4>
+        <div class="delete-warning">
+            <p><strong>Are you sure you want to delete your account?</strong></p>
+            <p>Once you delete your account, there is no going back. Please be certain.</p>
+        </div>
+        <label class="delete-confirm-label">
+            <input type="checkbox" id="confirmDeactivate" />
+            I confirm my account deactivation
+        </label>
+        <button class="btn-deactivate" id="btnDeactivate">Deactivate Account</button>
+    </div>
+</div>
+
+<!-- ==================== SECURITY TAB ==================== -->
+<div class="account-tab-content" id="tab-security">
+    <div class="as-card">
+        <h5 class="as-card-title">Change Password</h5>
+        <div class="as-form-grid">
+            <div class="as-form-group">
+                <label>CURRENT PASSWORD</label>
+                <input type="password" placeholder="Current Password" />
+            </div>
+            <div class="as-form-group">
+                <label>NEW PASSWORD</label>
+                <input type="password" placeholder="New Password" />
+            </div>
+            <div class="as-form-group">
+                <label>CONFIRM NEW PASSWORD</label>
+                <input type="password" placeholder="Confirm New Password" />
+            </div>
+        </div>
+        <div class="as-form-actions">
+            <button class="btn-save">Save Changes</button>
+            <button class="btn-cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== BILLING TAB ==================== -->
+<div class="account-tab-content" id="tab-billing">
+    <div class="as-card">
+        <h5 class="as-card-title">Current Plan</h5>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">Your current plan is <strong style="color: var(--primary);">@(Model.Plan ?? "Basic")</strong></p>
+        <p style="color: var(--text-muted); font-size: 0.813rem;">
+            @switch (Model.Plan)
+            {
+                case "Enterprise":
+                    @:Enterprise plan offers full features, unlimited users, and priority support.
+                    break;
+                case "Company":
+                    @:Company plan offers advanced team collaboration and premium features.
+                    break;
+                case "Startup":
+                    @:Startup plan offers essential features for growing teams.
+                    break;
+                case "Team":
+                    @:Team plan offers collaboration tools for small teams.
+                    break;
+                default:
+                    @:A simple start for everyone. Basic plan offers limited features.
+                    break;
+            }
+        </p>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 8px;">Billing method: <strong>@(Model.Billing ?? "Manual")</strong></p>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 8px;">Role: <strong>@(Model.RoleName ?? "N/A")</strong></p>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 16px;">Active until <strong>Dec 09, 2026</strong></p>
+        <div class="as-form-actions" style="margin-top: 20px;">
+            <button class="btn-save">Upgrade Plan</button>
+            <button class="btn-cancel">Cancel Subscription</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== NOTIFICATIONS TAB ==================== -->
+<div class="account-tab-content" id="tab-notifications">
+    <div class="as-card">
+        <h5 class="as-card-title">Notification Preferences</h5>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            <label class="delete-confirm-label"><input type="checkbox" checked /> New for you</label>
+            <label class="delete-confirm-label"><input type="checkbox" checked /> Account activity</label>
+            <label class="delete-confirm-label"><input type="checkbox" /> A new browser used to sign in</label>
+            <label class="delete-confirm-label"><input type="checkbox" checked /> A new device is linked</label>
+        </div>
+        <div class="as-form-actions" style="margin-top: 24px;">
+            <button class="btn-save">Save Changes</button>
+            <button class="btn-cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Tab switching
+            const tabs = document.querySelectorAll('.account-tab');
+            const contents = document.querySelectorAll('.account-tab-content');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+                });
+            });
+
+            // Deactivate toggle
+            const confirmCb = document.getElementById('confirmDeactivate');
+            const btnDeact = document.getElementById('btnDeactivate');
+            confirmCb.addEventListener('change', function () {
+                btnDeact.classList.toggle('enabled', this.checked);
+            });
+        });
+    </script>
+}

@@ -436,7 +436,7 @@
                             </div>
                         </div>
 
-                        <button type="button" class="place-order-btn" onclick="placeOrder()">Place Order</button>
+                        <button type="button" class="place-order-btn" id="place-order-btn">Place Order</button>
                         
                         <div class="secure-checkout">
                             <i class="fas fa-lock"></i>
@@ -472,22 +472,21 @@
             });
         });
 
-        function placeOrder() {
+        document.getElementById('place-order-btn').addEventListener('click', function(e){
+            e.preventDefault();
             var form = document.getElementById('checkout-form');
-            if (form.checkValidity()) {
-                alert('Thank you for your order! Your payment was successful.');
-                // Simulate order creation or redirect
-                // window.location.href = '/Shop/OrderSuccess';
-            } else {
+            if (!form.checkValidity()) {
                 form.reportValidity();
+                return;
             }
-        }
-        document.getElementById('place-order-btn').addEventListener('click', function(){
+
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+
             const orderData = {
-                FullName: document.getElementById('fullName').value,
+                FullName: firstName + ' ' + lastName,
                 Address: document.getElementById('address').value,
                 Phone: document.getElementById('phone').value,
-                PaymentMethod: "COD",
             };
 
             fetch('/Shop/ProcessOrder', {
@@ -500,13 +499,13 @@
             .then(response => response.json())
             .then(data => {
                 if(data.success){
-                    alrt('Đặt hàng thành công!');
+                    alert('Đặt hàng thành công!');
                     window.location.href = '/Shop/OrderSuccess?orderid=' + data.orderId;
                 }else{
-                    alrt('Có lỗi xảy ra: ' + data.message);
+                    alert('Có lỗi xảy ra: ' + data.message);
                 }
             })
-            .catch(error => console.error('Error: '. error));
+            .catch(error => console.error('Error: ', error));
         });
     </script>
 }

@@ -1,0 +1,412 @@
+@model FrestLandingPage.ViewModels.RolesViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Roles List";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/roles-permissions.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h4>Roles List</h4>
+    <p>A role provided access to predefined menus and features so that depending on assigned role an administrator can have access to what user needs.</p>
+</div>
+
+<div class="roles-cards-row">
+    @foreach (var role in Model.RoleCards)
+    {
+        <div class="role-card" data-role-id="@role.Id">
+            <div class="role-card-top">
+                <span class="total-users">Total @role.TotalUsers users</span>
+                <div class="avatar-group">
+                    @for (int i = 0; i < Math.Min(role.TotalUsers, 3); i++)
+                    {
+                        <div class="avatar"><i class="fas fa-user"></i></div>
+                    }
+                </div>
+            </div>
+            <div class="role-info">
+                <h5>@role.Name</h5>
+                <div class="role-actions">
+                    <a href="#" class="edit-role">Edit Role</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Add New Role Card -->
+    <div class="role-card add-new-role-card" style="padding: 0;">
+        <div class="add-role-img-wrap" style="padding-left: 20px;">
+            <i class="fas fa-laptop-code" style="font-size: 80px; color: var(--primary);"></i>
+        </div>
+        <div class="add-role-content" style="padding: 24px;">
+            <button class="btn-add-role" id="btnOpenRoleModal">Add New Role</button>
+            <p>Add role, if it does not exist</p>
+        </div>
+    </div>
+</div>
+
+<div class="rp-table-card">
+    <div class="rp-toolbar">
+        <div class="rp-toolbar-left">
+            <select class="rp-select" id="pageSizeSelect">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+        <div class="rp-toolbar-right">
+            <input type="text" class="rp-search" id="searchUserInput" placeholder="Search.." />
+            <select class="rp-select" id="roleFilterSelect">
+                <option value="">Select Role</option>
+                @foreach (var role in Model.RoleCards)
+                {
+                    <option value="@role.Name">@role.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="rp-table" id="roleUsersTable">
+            <thead>
+                <tr>
+                    <th>USER ⇅</th>
+                    <th>ROLE ⇅</th>
+                    <th>PLAN ⇅</th>
+                    <th>BILLING ⇅</th>
+                    <th>STATUS ⇅</th>
+                    <th>VIEW</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    var roleIconClass = user.RoleName switch
+                    {
+                        "Administrator" => "fas fa-user-shield",
+                        "Manager" => "fas fa-user-tie",
+                        "Support" => "fas fa-headset",
+                        "Restricted User" => "fas fa-user-slash",
+                        _ => "fas fa-user"
+                    };
+                    var statusClass = user.Status == "Active" ? "status-active" : "status-inactive";
+
+                    <tr class="role-row">
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar">
+                                    @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                                    {
+                                        <img src="@user.AvatarUrl" alt="@user.FullName" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-user"></i>
+                                    }
+                                </div>
+                                <div class="user-info">
+                                    <span class="name">@user.FullName</span>
+                                    <span class="email">@user.Email</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="role-icon">
+                                <i class="@roleIconClass role-mt"></i>
+                                <span>@user.RoleName</span>
+                            </div>
+                        </td>
+                        <td>@(user.Plan ?? "Basic")</td>
+                        <td>@(user.Billing ?? "Manual")</td>
+                        <td><span class="status-badge @statusClass">@user.Status</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn"><i class="far fa-eye"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="rp-pagination-wrapper">
+        <div class="rp-pagination-info" id="paginationInfo"></div>
+        <div class="rp-pagination" id="paginationControls"></div>
+    </div>
+</div>
+
+<!-- Add New Role Modal Overlay -->
+<div class="rp-modal-overlay" id="addRoleModalOverlay">
+    <div class="rp-modal">
+        <button class="rp-modal-close" id="btnCloseRoleModal"><i class="fas fa-times"></i></button>
+        <div class="rp-modal-header">
+            <h3>Add New Role</h3>
+            <p>Set role permissions</p>
+        </div>
+
+        <form id="addRoleForm">
+            <div class="rp-form-group">
+                <label class="rp-form-label">ROLE NAME</label>
+                <input type="text" class="rp-form-input" id="roleNameInput" placeholder="Enter a role name" required />
+            </div>
+
+            <h4 class="rp-permissions-title">Role Permissions</h4>
+            <div style="max-height: 300px; overflow-y: auto;">
+                <table class="rp-permissions-table">
+                    <tbody>
+                        <tr>
+                            <td colspan="4">
+                                Administrator Access &nbsp; <i class="fas fa-info-circle" style="color: var(--text-muted); font-size: 0.8em;" title="Grants full access"></i>
+                                <label class="rp-checkbox-label" style="float: right;">
+                                    <input type="checkbox" id="selectAllPermissions" /> Select All
+                                </label>
+                            </td>
+                        </tr>
+                        @{
+                            var permModules = new[] { "User Management", "Content Management", "Disputes Management", "Database Management", "Financial Management", "Reporting", "API Control", "Repository Management", "Payroll" };
+                        }
+                        @foreach (var module in permModules)
+                        {
+                            <tr>
+                                <td>@module</td>
+                                <td><label class="rp-checkbox-label"><input type="checkbox" class="perm-chk" /> Read</label></td>
+                                <td><label class="rp-checkbox-label"><input type="checkbox" class="perm-chk" /> Write</label></td>
+                                <td><label class="rp-checkbox-label"><input type="checkbox" class="perm-chk" /> Create</label></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rp-modal-actions">
+                <button type="submit" class="btn-primary">Submit</button>
+                <button type="button" class="btn-secondary" id="btnCancelRoleModal">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // === Elements ===
+            const searchInput = document.getElementById('searchUserInput');
+            const roleSelect = document.getElementById('roleFilterSelect');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const paginationControls = document.getElementById('paginationControls');
+            const allRows = Array.from(document.querySelectorAll('#roleUsersTable tbody .role-row'));
+
+            let currentPage = 1;
+            let pageSize = parseInt(pageSizeSelect.value);
+
+            // === Get filtered rows (respects search + role filter) ===
+            function getFilteredRows() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const selectedRole = roleSelect.value.toLowerCase();
+
+                return allRows.filter(row => {
+                    const name = row.querySelector('.name').textContent.toLowerCase();
+                    const email = row.querySelector('.email').textContent.toLowerCase();
+                    const roleText = row.querySelector('.role-icon span').textContent.toLowerCase().trim();
+
+                    const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+                    const matchesRole = selectedRole === '' || roleText === selectedRole;
+                    return matchesSearch && matchesRole;
+                });
+            }
+
+            // === Render the table with pagination ===
+            function renderPage() {
+                const filteredRows = getFilteredRows();
+                const totalItems = filteredRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+
+                // Clamp currentPage
+                if (currentPage > totalPages) currentPage = totalPages;
+                if (currentPage < 1) currentPage = 1;
+
+                const startIdx = (currentPage - 1) * pageSize;
+                const endIdx = Math.min(startIdx + pageSize, totalItems);
+
+                // Hide all rows first, then show only the ones on the current page
+                allRows.forEach(row => row.style.display = 'none');
+                for (let i = startIdx; i < endIdx; i++) {
+                    filteredRows[i].style.display = '';
+                }
+
+                // Update info text
+                if (totalItems === 0) {
+                    paginationInfo.textContent = 'No entries found';
+                } else {
+                    paginationInfo.textContent = `Showing ${startIdx + 1} to ${endIdx} of ${totalItems} entries`;
+                }
+
+                // Build pagination buttons
+                paginationControls.innerHTML = '';
+
+                // Previous button
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'rp-page-btn';
+                prevBtn.textContent = 'Previous';
+                prevBtn.disabled = currentPage === 1;
+                prevBtn.addEventListener('click', () => { currentPage--; renderPage(); });
+                paginationControls.appendChild(prevBtn);
+
+                // Page number buttons (show max 5 around current)
+                const maxVisible = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+                if (endPage - startPage < maxVisible - 1) {
+                    startPage = Math.max(1, endPage - maxVisible + 1);
+                }
+
+                if (startPage > 1) {
+                    const firstBtn = document.createElement('button');
+                    firstBtn.className = 'rp-page-btn';
+                    firstBtn.textContent = '1';
+                    firstBtn.addEventListener('click', () => { currentPage = 1; renderPage(); });
+                    paginationControls.appendChild(firstBtn);
+                    if (startPage > 2) {
+                        const dots = document.createElement('span');
+                        dots.className = 'rp-page-dots';
+                        dots.textContent = '...';
+                        paginationControls.appendChild(dots);
+                    }
+                }
+
+                for (let p = startPage; p <= endPage; p++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.className = 'rp-page-btn' + (p === currentPage ? ' active' : '');
+                    pageBtn.textContent = p;
+                    pageBtn.addEventListener('click', () => { currentPage = p; renderPage(); });
+                    paginationControls.appendChild(pageBtn);
+                }
+
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        const dots = document.createElement('span');
+                        dots.className = 'rp-page-dots';
+                        dots.textContent = '...';
+                        paginationControls.appendChild(dots);
+                    }
+                    const lastBtn = document.createElement('button');
+                    lastBtn.className = 'rp-page-btn';
+                    lastBtn.textContent = totalPages;
+                    lastBtn.addEventListener('click', () => { currentPage = totalPages; renderPage(); });
+                    paginationControls.appendChild(lastBtn);
+                }
+
+                // Next button
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'rp-page-btn';
+                nextBtn.textContent = 'Next';
+                nextBtn.disabled = currentPage === totalPages;
+                nextBtn.addEventListener('click', () => { currentPage++; renderPage(); });
+                paginationControls.appendChild(nextBtn);
+            }
+
+            // === Event listeners ===
+            pageSizeSelect.addEventListener('change', function() {
+                pageSize = parseInt(this.value);
+                currentPage = 1;
+                renderPage();
+            });
+
+            searchInput.addEventListener('input', function() {
+                currentPage = 1;
+                renderPage();
+            });
+
+            roleSelect.addEventListener('change', function() {
+                currentPage = 1;
+                renderPage();
+            });
+
+            // Initial render
+            renderPage();
+
+            // === Modal Logic ===
+            const modalOverlay = document.getElementById('addRoleModalOverlay');
+            const btnOpen = document.getElementById('btnOpenRoleModal');
+            const btnClose = document.getElementById('btnCloseRoleModal');
+            const btnCancel = document.getElementById('btnCancelRoleModal');
+            const roleForm = document.getElementById('addRoleForm');
+
+            function openModal() {
+                modalOverlay.classList.add('active');
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                roleForm.reset();
+                roleForm.removeAttribute('data-editing');
+                document.querySelector('.rp-modal-header h3').textContent = 'Add New Role';
+            }
+
+            btnOpen.addEventListener('click', openModal);
+            btnClose.addEventListener('click', closeModal);
+            btnCancel.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+
+            // Select All Logic
+            const selectAll = document.getElementById('selectAllPermissions');
+            const permCheckboxes = document.querySelectorAll('.perm-chk');
+
+            selectAll.addEventListener('change', function () {
+                permCheckboxes.forEach(chk => chk.checked = this.checked);
+            });
+            permCheckboxes.forEach(chk => {
+                chk.addEventListener('change', function () {
+                    selectAll.checked = Array.from(permCheckboxes).every(c => c.checked);
+                });
+            });
+
+            // Form Submit
+            roleForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const roleName = document.getElementById('roleNameInput').value.trim();
+                if (!roleName) return;
+
+                fetch('/api/roles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: roleName })
+                })
+                .then(res => {
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        res.text().then(t => alert('Error: ' + t));
+                    }
+                })
+                .catch(err => alert('Error: ' + err));
+            });
+
+            // Edit Role logic
+            document.querySelector('.roles-cards-row').addEventListener('click', function (e) {
+                if (e.target.classList.contains('edit-role')) {
+                    e.preventDefault();
+                    document.querySelector('.rp-modal-header h3').textContent = 'Edit Role';
+                    roleForm.setAttribute('data-editing', 'true');
+                    const roleName = e.target.closest('.role-card').querySelector('h5').textContent;
+                    document.getElementById('roleNameInput').value = roleName;
+                    openModal();
+                }
+            });
+
+            // View User logic
+            document.querySelector('.rp-table tbody').addEventListener('click', function (e) {
+                if (e.target.closest('.fa-eye') || e.target.classList.contains('fa-eye')) {
+                    window.location.href = '@Url.Action("Index", "User")';
+                }
+            });
+        });
+    </script>
+}

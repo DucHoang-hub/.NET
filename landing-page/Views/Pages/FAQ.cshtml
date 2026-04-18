@@ -1,0 +1,354 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "FAQ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+}
+
+<!-- Hero Section -->
+<div class="faq-hero">
+    <h2>Hello, how can we help?</h2>
+    <div class="faq-search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" class="faq-search-input" id="faqSearchInput" placeholder="Search a question..." />
+    </div>
+    <p class="faq-hero-hint">or choose a category to quickly find the help you need</p>
+</div>
+
+<!-- FAQ Content -->
+<div class="faq-content-layout">
+    <!-- Left Sidebar Categories -->
+    <div class="faq-sidebar">
+        <button class="faq-cat-item active" data-cat="payment">
+            <i class="fas fa-credit-card"></i> Payment
+        </button>
+        <button class="faq-cat-item" data-cat="delivery">
+            <i class="fas fa-shipping-fast"></i> Delivery
+        </button>
+        <button class="faq-cat-item" data-cat="cancellation">
+            <i class="fas fa-undo-alt"></i> Cancellation & Return
+        </button>
+        <button class="faq-cat-item" data-cat="orders">
+            <i class="fas fa-box"></i> My Orders
+        </button>
+        <button class="faq-cat-item" data-cat="product">
+            <i class="fas fa-cogs"></i> Product & Services
+        </button>
+    </div>
+
+    <!-- Right Content -->
+    <div class="faq-right">
+        <!-- Payment -->
+        <div class="faq-category-panel active" id="cat-payment">
+            <div class="faq-category-header">
+                <div class="faq-category-icon"><i class="fas fa-credit-card"></i></div>
+                <div class="faq-category-info">
+                    <h4>Payment</h4>
+                    <p>Get help with your payment</p>
+                </div>
+            </div>
+            <div class="faq-accordion">
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header active">
+                        <span>What is payment value for my order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body show">
+                        Payment is taken during the checkout process when you pay for your order. The order confirm that appears on the confirmation screen indicates your payment has been successfully processed.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>How do I pay for my order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        We accept Visa, Mastercard, AMEX, Discover, and PayPal. You can also use a gift card at checkout.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>What should I do if I'm having trouble placing an order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        For any difficulties with the ordering process, please contact our support team who will gladly assist you with the process.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>Which licence do I need for an end product that is only accessible to paying users?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        If the end product is only available to paying users, you will need an Extended Licence for each product used.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>Does my subscription automatically renew?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        Yes, all subscriptions auto-renew at the end of the billing period. You can cancel anytime from your Account Settings.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery -->
+        <div class="faq-category-panel" id="cat-delivery">
+            <div class="faq-category-header">
+                <div class="faq-category-icon"><i class="fas fa-shipping-fast"></i></div>
+                <div class="faq-category-info">
+                    <h4>Delivery</h4>
+                    <p>Get help with delivery</p>
+                </div>
+            </div>
+            <div class="faq-accordion">
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header active">
+                        <span>How would you ship my order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body show">
+                        For large products, we deliver your product via a third-party logistics company offering you the "man of choice" or limited delivery service. For small products, we offer free parcel delivery.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>What is the delivery cost of my order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        Delivery cost depends on the product size, weight and your location. Exact cost is calculated at checkout.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>What to do if my product arrives damaged?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        If your product arrives damaged, please contact our support within 48 hours and we will arrange a replacement or refund.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancellation & Return -->
+        <div class="faq-category-panel" id="cat-cancellation">
+            <div class="faq-category-header">
+                <div class="faq-category-icon"><i class="fas fa-undo-alt"></i></div>
+                <div class="faq-category-info">
+                    <h4>Cancellation & Return</h4>
+                    <p>Get help with cancellation & return</p>
+                </div>
+            </div>
+            <div class="faq-accordion">
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header active">
+                        <span>Can I cancel my order?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body show">
+                        Scheduled delivery orders can be cancelled 72 hours prior to your scheduled delivery date for full refund. Standard delivery orders cannot be cancelled, however a free return of items can be provided upon request.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>Can I return my product?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        Yes, you can return most items within 30 days of delivery. Please review our return policy for exceptions and details.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>Where can I view status of return?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        You can track the status of your return from your account's Order History section.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Orders -->
+        <div class="faq-category-panel" id="cat-orders">
+            <div class="faq-category-header">
+                <div class="faq-category-icon"><i class="fas fa-box"></i></div>
+                <div class="faq-category-info">
+                    <h4>My Orders</h4>
+                    <p>Order details</p>
+                </div>
+            </div>
+            <div class="faq-accordion">
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header active">
+                        <span>Has my order been received?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body show">
+                        All successful order transactions will receive an order confirmation email once the order has been processed. If you have not received your order confirmation email within 24 hours, check your junk-mail or spam folder. Alternatively, log in to your account to check your order summary. If you do not have a account, you can contact our Customer Care Team at 1-800-1581-431.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>My Promo/Voucher Code is not working, what can I do?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        Please check that the code has not expired and meets the minimum purchase requirements. If the issue persists, contact our support team.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>How do I track my Orders?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        You can track your orders from the "My Orders" section in your account dashboard. A tracking number is also provided in your shipment email.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product & Services -->
+        <div class="faq-category-panel" id="cat-product">
+            <div class="faq-category-header">
+                <div class="faq-category-icon"><i class="fas fa-cogs"></i></div>
+                <div class="faq-category-info">
+                    <h4>Product & Services</h4>
+                    <p>Get help with product & services</p>
+                </div>
+            </div>
+            <div class="faq-accordion">
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header active">
+                        <span>Will I be notified once my order has shipped?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body show">
+                        Yes. You will receive an email notification once your order has shipped. The email will include a tracking number and estimated delivery date.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>Where can I find warranty information?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        Warranty information is included in the product page. You may also contact customer care for detailed warranty terms.
+                    </div>
+                </div>
+                <div class="faq-accordion-item">
+                    <div class="faq-accordion-header">
+                        <span>How can I compare products?</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="faq-accordion-body">
+                        You can compare up to 4 products at a time using the "Compare" feature available on each product listing page.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Illustration Section -->
+<div class="faq-illustration-section">
+    <i class="fas fa-laptop-code" style="font-size: 120px; color: var(--primary); opacity: 0.3;"></i>
+</div>
+
+<!-- Still Have a Question -->
+<div class="faq-still-question">
+    <div class="icon-circle"><i class="fas fa-comment-dots"></i></div>
+    <h4>You still have a question?</h4>
+    <p>If you cannot find a question in our FAQ, you can always contact us. We will answer to you shortly!</p>
+</div>
+
+<!-- Contact Cards -->
+<div class="faq-contact-row">
+    <div class="faq-contact-card">
+        <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+        <h5>+ (810) 2548 2568</h5>
+        <p>We are always happy to help!</p>
+    </div>
+    <div class="faq-contact-card">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <h5>help@help.com</h5>
+        <p>Best way to get a quick answer!</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Category Switching
+            const catBtns = document.querySelectorAll('.faq-cat-item');
+            const catPanels = document.querySelectorAll('.faq-category-panel');
+
+            catBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    catBtns.forEach(b => b.classList.remove('active'));
+                    catPanels.forEach(p => {
+                        p.classList.remove('active');
+                        p.style.display = 'none';
+                    });
+                    this.classList.add('active');
+                    const panel = document.getElementById('cat-' + this.dataset.cat);
+                    panel.classList.add('active');
+                    panel.style.display = 'block';
+                });
+            });
+
+            // Initial state
+            catPanels.forEach(p => p.style.display = 'none');
+            document.querySelector('.faq-category-panel.active').style.display = 'block';
+
+            // Accordion
+            document.addEventListener('click', function (e) {
+                const header = e.target.closest('.faq-accordion-header');
+                if (!header) return;
+
+                const body = header.nextElementSibling;
+                const isActive = header.classList.contains('active');
+
+                // Close others in same panel
+                const panel = header.closest('.faq-accordion');
+                panel.querySelectorAll('.faq-accordion-header').forEach(h => {
+                    h.classList.remove('active');
+                    h.nextElementSibling.classList.remove('show');
+                });
+
+                if (!isActive) {
+                    header.classList.add('active');
+                    body.classList.add('show');
+                }
+            });
+
+            // FAQ Search
+            const faqSearch = document.getElementById('faqSearchInput');
+            faqSearch.addEventListener('input', function () {
+                const term = this.value.toLowerCase().trim();
+                document.querySelectorAll('.faq-accordion-item').forEach(item => {
+                    const question = item.querySelector('.faq-accordion-header span').textContent.toLowerCase();
+                    const answer = item.querySelector('.faq-accordion-body').textContent.toLowerCase();
+                    item.style.display = (question.includes(term) || answer.includes(term)) ? '' : 'none';
+                });
+                // Show all panels when searching
+                if (term.length > 0) {
+                    catPanels.forEach(p => p.style.display = 'block');
+                } else {
+                    catPanels.forEach(p => p.style.display = 'none');
+                    document.querySelector('.faq-cat-item.active').click();
+                }
+            });
+        });
+    </script>
+}
