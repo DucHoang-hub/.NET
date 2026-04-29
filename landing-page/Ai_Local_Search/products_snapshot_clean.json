@@ -1,0 +1,258 @@
+﻿[
+    {
+        "id":  1,
+        "code":  "SF-001",
+        "name":  "Nordic Velvet Sofa",
+        "description":  "3-seater velvet sofa with solid oak legs, Scandinavian design",
+        "material":  "Velvet \u0026 Oak",
+        "color":  "Emerald Green"
+    },
+    {
+        "id":  2,
+        "code":  "TB-002",
+        "name":  "Marble Dining Table",
+        "description":  "Italian Carrara marble top dining table, seats 6",
+        "material":  "Marble \u0026 Steel",
+        "color":  "White/Gold"
+    },
+    {
+        "id":  3,
+        "code":  "BD-003",
+        "name":  "King Platform Bed Frame",
+        "description":  "Upholstered king bed with wingback headboard",
+        "material":  "Linen \u0026 Pine",
+        "color":  "Light Gray"
+    },
+    {
+        "id":  4,
+        "code":  "CH-004",
+        "name":  "Eames Lounge Chair",
+        "description":  "Replica mid-century lounge chair with ottoman",
+        "material":  "Leather \u0026 Walnut",
+        "color":  "Black/Walnut"
+    },
+    {
+        "id":  5,
+        "code":  "TB-005",
+        "name":  "Glass Coffee Table",
+        "description":  "Tempered glass coffee table with brushed gold frame",
+        "material":  "Glass \u0026 Steel",
+        "color":  "Clear/Gold"
+    },
+    {
+        "id":  6,
+        "code":  "SH-006",
+        "name":  "Modular Bookshelf",
+        "description":  "5-tier industrial bookshelf with metal frame",
+        "material":  "Wood \u0026 Iron",
+        "color":  "Rustic Brown"
+    },
+    {
+        "id":  7,
+        "code":  "SF-007",
+        "name":  "L-Shape Sectional Sofa",
+        "description":  "Corner sectional sofa with chaise lounge, reversible",
+        "material":  "Fabric \u0026 Foam",
+        "color":  "Charcoal Gray"
+    },
+    {
+        "id":  8,
+        "code":  "CB-008",
+        "name":  "Kitchen Island Cart",
+        "description":  "Rolling kitchen island with granite top and wine rack",
+        "material":  "Wood \u0026 Granite",
+        "color":  "White/Gray"
+    },
+    {
+        "id":  9,
+        "code":  "DK-009",
+        "name":  "Standing Desk Electric",
+        "description":  "Height-adjustable standing desk with memory presets",
+        "material":  "Bamboo \u0026 Steel",
+        "color":  "Natural/Black"
+    },
+    {
+        "id":  10,
+        "code":  "CB-010",
+        "name":  "Wardrobe Closet System",
+        "description":  "Walk-in wardrobe with mirror doors and LED lighting",
+        "material":  "MDF \u0026 Mirror",
+        "color":  "Matte White"
+    },
+    {
+        "id":  11,
+        "code":  "CH-011",
+        "name":  "Rattan Accent Chair",
+        "description":  "Hand-woven natural rattan chair with cushion",
+        "material":  "Natural Rattan",
+        "color":  "Natural/Cream"
+    },
+    {
+        "id":  12,
+        "code":  "BD-012",
+        "name":  "Nightstand with Drawer",
+        "description":  "Modern nightstand with wireless charger and USB ports",
+        "material":  "Oak \u0026 Tech",
+        "color":  "Natural Oak"
+    },
+    {
+        "id":  13,
+        "code":  "TB-014",
+        "name":  "Console Table Entryway",
+        "description":  "Slim console table with 2 drawers, hall or entryway",
+        "material":  "Solid Mango",
+        "color":  "Espresso"
+    },
+    {
+        "id":  14,
+        "code":  "SF-015",
+        "name":  "Chesterfield Sofa",
+        "description":  "Classic button-tufted Chesterfield in genuine leather",
+        "material":  "Top-grain Leather",
+        "color":  "Cognac Brown"
+    },
+    {
+        "id":  15,
+        "code":  "CH-016",
+        "name":  "Dining Chair Set (4)",
+        "description":  "Set of 4 modern dining chairs with cushioned seat",
+        "material":  "PU Leather \u0026 Metal",
+        "color":  "Tan/Black"
+    },
+    {
+        "id":  16,
+        "code":  "DC-017",
+        "name":  "Outdoor Patio Set",
+        "description":  "4-piece weather-resistant patio conversation set",
+        "material":  "Aluminum \u0026 Olefin",
+        "color":  "Gray/Teal"
+    },
+    {
+        "id":  17,
+        "code":  "SH-018",
+        "name":  "Floating Wall Shelves",
+        "description":  "Set of 3 floating shelves in different sizes",
+        "material":  "Solid Pine",
+        "color":  "Walnut"
+    },
+    {
+        "id":  18,
+        "code":  "CB-019",
+        "name":  "TV Media Console",
+        "description":  "Floating TV console with cable management system",
+        "material":  "Engineered Wood",
+        "color":  "Dark Walnut"
+    },
+    {
+        "id":  19,
+        "code":  "DK-020",
+        "name":  "Kids Study Desk",
+        "description":  "Height-adjustable kids desk with tilting top and drawer",
+        "material":  "MDF \u0026 Steel",
+        "color":  "Blue/White"
+    },
+    {
+        "id":  20,
+        "code":  "DK-021",
+        "name":  "L-Shaped Office Desk",
+        "description":  "Spacious L-shaped desk with monitor stand and cable tray",
+        "material":  "Engineered Wood",
+        "color":  "Black/Oak"
+    },
+    {
+        "id":  21,
+        "code":  "BD-022",
+        "name":  "Vanity Makeup Table",
+        "description":  "Hollywood vanity with LED mirror and velvet stool",
+        "material":  "MDF \u0026 Glass",
+        "color":  "Rose Gold/White"
+    },
+    {
+        "id":  22,
+        "code":  "SF-023",
+        "name":  "Futon Sofa Bed",
+        "description":  "Convertible futon with storage compartment",
+        "material":  "Linen \u0026 Foam",
+        "color":  "Navy Blue"
+    },
+    {
+        "id":  23,
+        "code":  "LT-024",
+        "name":  "Pendant Ceiling Light",
+        "description":  "Modern geometric pendant lamp, adjustable height",
+        "material":  "Metal \u0026 Glass",
+        "color":  "Matte Black"
+    },
+    {
+        "id":  24,
+        "code":  "DC-025",
+        "name":  "Woven Area Rug 8x10",
+        "description":  "Hand-woven jute area rug, eco-friendly natural fiber",
+        "material":  "Natural Jute",
+        "color":  "Natural Beige"
+    },
+    {
+        "id":  25,
+        "code":  "CB-026",
+        "name":  "Bathroom Vanity Unit",
+        "description":  "Wall-mounted vanity with ceramic basin and mirror",
+        "material":  "Bamboo \u0026 Ceramic",
+        "color":  "Natural Bamboo"
+    },
+    {
+        "id":  26,
+        "code":  "CH-027",
+        "name":  "Bar Stool Set (2)",
+        "description":  "Set of 2 swivel bar stools with footrest, adjustable",
+        "material":  "PU Leather \u0026 Chrome",
+        "color":  "Cream/Chrome"
+    },
+    {
+        "id":  27,
+        "code":  "TB-029",
+        "name":  "Round Dining Table",
+        "description":  "Solid walnut round table with pedestal base, seats 4",
+        "material":  "Solid Walnut",
+        "color":  "Dark Walnut"
+    },
+    {
+        "id":  35,
+        "code":  "TEST-001",
+        "name":  "Test Product",
+        "description":  "Test description",
+        "material":  "",
+        "color":  ""
+    },
+    {
+        "id":  36,
+        "code":  "PRD-016",
+        "name":  "Test Product UI",
+        "description":  "",
+        "material":  "",
+        "color":  ""
+    },
+    {
+        "id":  48,
+        "code":  "PRD-017",
+        "name":  "ShoesRunning",
+        "description":  "Adidas",
+        "material":  "Nano box",
+        "color":  "Yellow"
+    },
+    {
+        "id":  49,
+        "code":  "PRD-018",
+        "name":  "Sofa cushion",
+        "description":  "new version, modern styles",
+        "material":  "Oak Wood",
+        "color":  "Navy yellow"
+    },
+    {
+        "id":  50,
+        "code":  "PRD-019",
+        "name":  "Sofa cushion",
+        "description":  "updated new version, modern styles",
+        "material":  "",
+        "color":  ""
+    }
+]

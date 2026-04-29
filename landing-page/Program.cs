@@ -11,6 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 builder.Services.AddControllers(); // For [ApiController] REST endpoints
 
+//Cấp quyền cho C# gọi api ra ngoài (Sang Node.js)
+builder.Services.AddHttpClient();
+
 // Register ApplicationDbContext with MSSQL
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -68,6 +71,9 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     try
     {
+        await context.Database.EnsureCreatedAsync();
+        Console.WriteLine("✅ Database ensured successfully!");
+
         await DbSeeder.SeedAsync(context);
         Console.WriteLine("✅ Database seeded successfully!");
     }

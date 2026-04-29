@@ -1,0 +1,122 @@
+[
+  {
+    "Id": 1,
+    "Code": "SF-001",
+    "Name": "Nordic Velvet Sofa",
+    "Description": "Sofa nhung 3 chỗ chân gỗ sồi nguyên khối, phong cách Scandinavia",
+    "Category": "Sofa",
+    "Price": 1299.99,
+    "Material": "Nhung và sồi",
+    "Dimensions": "220x90x85 cm",
+    "Color": "Xanh lục bảo",
+    "Rating": 4.8
+  },
+  {
+    "Id": 5,
+    "Code": "TB-005",
+    "Name": "Glass Coffee Table",
+    "Description": "Bàn cà phê kính cường lực khung vàng xước, thiết kế hiện đại",
+    "Category": "Table",
+    "Price": 449.00,
+    "Material": "Kính và thép",
+    "Dimensions": "120x60x45 cm",
+    "Color": "Trong suốt, vàng",
+    "Rating": 4.5
+  },
+  {
+    "Id": 2,
+    "Code": "TB-002",
+    "Name": "Marble Dining Table",
+    "Description": "Bàn ăn mặt đá cẩm thạch Carrara của Ý, 6 chỗ ngồi",
+    "Category": "Table",
+    "Price": 1849.50,
+    "Material": "Đá cẩm thạch và thép",
+    "Dimensions": "180x90x75 cm",
+    "Color": "Trắng, vàng gold",
+    "Rating": 4.7
+  },
+    {
+        "Id": 3,
+        "Code": "BD-003",
+        "Name": "King Platform Bed Frame",
+        "Description": "Giường King bọc nệm có đầu giường tựa lưng",
+        "Category": "Bed",
+        "Price": 1599.00,
+        "Material": "Vải lanh và thông",
+        "Dimensions": "200x180x120 cm",
+        "Color": "Xám nhạt",
+        "Rating": 4.7
+    },
+    {
+        "Id": 4,
+        "Code": "CH-004",
+        "Name": "Eames Lounge Chair",
+        "Description": "Bản sao ghế salon giữa thế kỷ với ghế dài có đệm",
+        "Category": "Chair",
+        "Price": 899.99,
+        "Material": "Da và quả óc chó",
+        "Dimensions": "84x85x89 cm",
+        "Color": "Đen, óc chó",
+        "Rating": 4.8
+    },
+    {
+        "Id": 6,
+        "Code": "SH-006",
+        "Name": "Modular Bookshelf",
+        "Description": "Kệ sách công nghiệp 5 tầng khung kim loại",
+        "Category": "Shelf",
+        "Price": 329.99,
+        "Material": "Gỗ và sắt",
+        "Dimensions": "80x30x180 cm",
+        "Color": "Màu nâu mộc mạc",
+        "Rating": 4.3
+    },
+    {
+        "Id": 7,
+        "Code": "SF-007",
+        "Name": "L-Shape Sectional Sofa",
+        "Description": "Sofa góc với ghế dài, có thể đảo ngược",
+        "Category": "Sofa",
+        "Price": 1749.00,
+        "Material": "Vải và bọt",
+        "Dimensions": "280x170x85 cm",
+        "Color": "Than xám",
+        "Rating": 4.6
+    },
+    {
+        "Id": 8,
+        "Code": "CB-008",
+        "Name": "Kitchen Island Cart",
+        "Description": "Đảo bếp lăn với mặt đá granite và giá để rượu",
+        "Category": "Cabinet",
+        "Price": 799.50,
+        "Material": "Gỗ & Đá Granite",
+        "Dimensions": "120x60x90 cm",
+        "Color": "Trắng, xám",
+        "Rating": 4.7
+    },
+    {
+        "Id": 9,
+        "Code": "DK-009",
+        "Name": "Standing Desk Electric",
+        "Description": "Bàn đứng có thể điều chỉnh độ cao với cài đặt trước bộ nhớ",
+        "Category": "Table",
+        "Price": 1299.99,
+        "Material": "Tre và thép",
+        "Dimensions": "160x80x65-130 cm",
+        "Color": "Tự nhiên, đen",
+        "Rating": 4.9
+    },
+    {
+        "Id": 10,
+        "Code": "CB-010",
+        "Name": "Wardrobe Closet System",
+        "Description": "Tủ quần áo không cửa ngăn có cửa gương và đèn LED",
+        "Category": "Bed",
+        "Price": 1399.00,
+        "Material": "MDF & Gương",
+        "Dimensions": "250x60x220 cm",
+        "Color": "Trắng mờ",
+        "Rating": 4.6
+    }
+]

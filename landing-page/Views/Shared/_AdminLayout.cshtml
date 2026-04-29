@@ -335,6 +335,10 @@
 
     <script src="~/js/settings.js" asp-append-version="true"></script>
     <script src="~/js/admin.js" asp-append-version="true"></script>
+    @if (User?.Identity?.IsAuthenticated ?? false)
+    {
+        <partial name="_AiChatWidget" />
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

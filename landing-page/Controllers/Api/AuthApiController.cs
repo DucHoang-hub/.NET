@@ -128,8 +128,10 @@ namespace FrestLandingPage.Controllers.Api
             if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
                 return Conflict(new { error = "Username already exists" });
 
-            // Get default "Customer" role
-            var customerRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Customer");
+            // Get a default role with fallback across different seed datasets
+            var customerRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Customer")
+                ?? await _context.Roles.FirstOrDefaultAsync(r => r.Name == "User")
+                ?? await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Users");
 
             var user = new User
             {

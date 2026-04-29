@@ -104,7 +104,9 @@ namespace FrestLandingPage.Controllers
                 return View();
             }
 
-            var userRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "User");
+            var userRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "User")
+                ?? await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Users")
+                ?? await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Customer");
 
             var user = new Models.User
             {

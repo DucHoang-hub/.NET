@@ -1,0 +1,226 @@
+﻿[
+    {
+        "id":  1,
+        "code":  "SF-001",
+        "description":  "Sofa nhung 3 chỗ với chân gỗ sồi nguyên khối, phong cách Bắc Âu",
+        "material":  "Nhung \u0026 Gỗ sồi",
+        "color":  "Xanh ngọc lục bảo"
+    },
+    {
+        "id":  2,
+        "code":  "TB-002",
+        "description":  "Bàn ăn mặt đá cẩm thạch Carrara Ý, chỗ ngồi cho 6 người",
+        "material":  "Đá cẩm thạch \u0026 Thép",
+        "color":  "Trắng/Vàng"
+    },
+    {
+        "id":  3,
+        "code":  "BD-003",
+        "description":  "Giường cỡ lớn bọc nệm với đầu giường cánh cao",
+        "material":  "Vải linen \u0026 Gỗ thông",
+        "color":  "Xám nhạt"
+    },
+    {
+        "id":  4,
+        "code":  "CH-004",
+        "description":  "Ghế thư giãn phong cách giữa thế kỷ kèm đôn chân",
+        "material":  "Da \u0026 Gỗ óc chó",
+        "color":  "Đen/Óc chó"
+    },
+    {
+        "id":  5,
+        "code":  "TB-005",
+        "description":  "Bàn cà phê kính cường lực với khung vàng xước mờ",
+        "material":  "Kính \u0026 Thép",
+        "color":  "Trong suốt/Vàng"
+    },
+    {
+        "id":  6,
+        "code":  "SH-006",
+        "description":  "Kệ sách công nghiệp 5 tầng với khung kim loại",
+        "material":  "Gỗ \u0026 Sắt",
+        "color":  "Nâu mộc"
+    },
+    {
+        "id":  7,
+        "code":  "SF-007",
+        "description":  "Sofa góc chữ L kèm ghế thư giãn, có thể đảo chiều",
+        "material":  "Vải \u0026 Mút",
+        "color":  "Xám than"
+    },
+    {
+        "id":  8,
+        "code":  "CB-008",
+        "description":  "Đảo bếp di động với mặt đá granite và kệ rượu",
+        "material":  "Gỗ \u0026 Đá granite",
+        "color":  "Trắng/Xám"
+    },
+    {
+        "id":  9,
+        "code":  "DK-009",
+        "description":  "Bàn làm việc nâng hạ điện với bộ nhớ vị trí",
+        "material":  "Tre ép \u0026 Thép",
+        "color":  "Tự nhiên/Đen"
+    },
+    {
+        "id":  10,
+        "code":  "CB-010",
+        "description":  "Hệ tủ quần áo cỡ lớn với cửa gương và đèn LED",
+        "material":  "MDF \u0026 Gương",
+        "color":  "Trắng mờ"
+    },
+    {
+        "id":  11,
+        "code":  "CH-011",
+        "description":  "Ghế điểm nhấn mây tự nhiên đan tay kèm đệm",
+        "material":  "Mây tự nhiên",
+        "color":  "Tự nhiên/Kem"
+    },
+    {
+        "id":  12,
+        "code":  "BD-012",
+        "description":  "Táp đầu giường hiện đại có sạc không dây và cổng USB",
+        "material":  "Gỗ sồi \u0026 Công nghệ",
+        "color":  "Sồi tự nhiên"
+    },
+    {
+        "id":  13,
+        "code":  "TB-014",
+        "description":  "Bàn trang trí mảnh với 2 ngăn kéo, phù hợp hành lang và lối vào",
+        "material":  "Gỗ xoài nguyên khối",
+        "color":  "Nâu espresso"
+    },
+    {
+        "id":  14,
+        "code":  "SF-015",
+        "description":  "Sofa Chesterfield cổ điển chần nút bằng da thật",
+        "material":  "Da top-grain",
+        "color":  "Nâu cognac"
+    },
+    {
+        "id":  15,
+        "code":  "CH-016",
+        "description":  "Bộ 4 ghế ăn hiện đại với đệm ngồi êm",
+        "material":  "Da PU \u0026 Kim loại",
+        "color":  "Nâu vàng/Đen"
+    },
+    {
+        "id":  16,
+        "code":  "DC-017",
+        "description":  "Bộ bàn ghế sân hiên 4 món chống chịu thời tiết",
+        "material":  "Nhôm \u0026 Sợi olefin",
+        "color":  "Xám/Xanh ngọc lam"
+    },
+    {
+        "id":  17,
+        "code":  "SH-018",
+        "description":  "Bộ 3 kệ treo tường nổi với nhiều kích thước",
+        "material":  "Gỗ thông nguyên khối",
+        "color":  "Óc chó"
+    },
+    {
+        "id":  18,
+        "code":  "CB-019",
+        "description":  "Kệ TV treo tường với hệ thống quản lý dây cáp",
+        "material":  "Gỗ công nghiệp",
+        "color":  "Óc chó đậm"
+    },
+    {
+        "id":  19,
+        "code":  "DK-020",
+        "description":  "Bàn học trẻ em nâng hạ chiều cao, mặt bàn nghiêng và có ngăn kéo",
+        "material":  "MDF \u0026 Thép",
+        "color":  "Xanh dương/Trắng"
+    },
+    {
+        "id":  20,
+        "code":  "DK-021",
+        "description":  "Bàn làm việc chữ L rộng rãi, có kệ màn hình và khay đi dây",
+        "material":  "Gỗ công nghiệp",
+        "color":  "Đen/Sồi"
+    },
+    {
+        "id":  21,
+        "code":  "BD-022",
+        "description":  "Bàn trang điểm kiểu điện ảnh với gương LED và ghế nhung",
+        "material":  "MDF \u0026 Kính",
+        "color":  "Vàng hồng/Trắng"
+    },
+    {
+        "id":  22,
+        "code":  "SF-023",
+        "description":  "Sofa giường chuyển đổi, có ngăn chứa đồ",
+        "material":  "Vải linen \u0026 Mút",
+        "color":  "Xanh navy"
+    },
+    {
+        "id":  23,
+        "code":  "LT-024",
+        "description":  "Đèn thả trần hình học hiện đại, điều chỉnh được độ cao",
+        "material":  "Kim loại \u0026 Kính",
+        "color":  "Đen mờ"
+    },
+    {
+        "id":  24,
+        "code":  "DC-025",
+        "description":  "Thảm đay dệt tay 8x10, sợi tự nhiên thân thiện môi trường",
+        "material":  "Đay tự nhiên",
+        "color":  "Be tự nhiên"
+    },
+    {
+        "id":  25,
+        "code":  "CB-026",
+        "description":  "Tủ lavabo treo tường với chậu sứ và gương",
+        "material":  "Tre \u0026 Gốm sứ",
+        "color":  "Tre tự nhiên"
+    },
+    {
+        "id":  26,
+        "code":  "CH-027",
+        "description":  "Bộ 2 ghế quầy cao xoay có gác chân, điều chỉnh được độ cao",
+        "material":  "Da PU \u0026 Crôm",
+        "color":  "Kem/Crôm"
+    },
+    {
+        "id":  27,
+        "code":  "TB-029",
+        "description":  "Bàn ăn tròn gỗ óc chó nguyên khối, chân trụ, chỗ ngồi cho 4 người",
+        "material":  "Gỗ óc chó nguyên khối",
+        "color":  "Óc chó đậm"
+    },
+    {
+        "id":  35,
+        "code":  "TEST-001",
+        "description":  "Mô tả thử nghiệm",
+        "material":  "Không có thông tin",
+        "color":  "Không có thông tin"
+    },
+    {
+        "id":  36,
+        "code":  "PRD-016",
+        "description":  "Không có thông tin",
+        "material":  "Không có thông tin",
+        "color":  "Không có thông tin"
+    },
+    {
+        "id":  48,
+        "code":  "PRD-017",
+        "description":  "Giày chạy bộ Adidas",
+        "material":  "Hộp nano",
+        "color":  "Vàng"
+    },
+    {
+        "id":  49,
+        "code":  "PRD-018",
+        "description":  "Phiên bản mới, phong cách hiện đại",
+        "material":  "Gỗ sồi",
+        "color":  "Xanh đậm/Vàng"
+    },
+    {
+        "id":  50,
+        "code":  "PRD-019",
+        "description":  "Phiên bản mới đã cập nhật, phong cách hiện đại",
+        "material":  "Không có thông tin",
+        "color":  "Không có thông tin"
+    }
+]
